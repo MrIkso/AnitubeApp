@@ -4,6 +4,7 @@ import android.util.Base64;
 
 import androidx.core.util.Pair;
 
+import com.google.common.base.Strings;
 import com.mrikso.anitube.app.model.LoadState;
 import com.mrikso.anitube.app.model.VideoLinksModel;
 import com.mrikso.anitube.app.network.ApiClient;
@@ -137,14 +138,30 @@ public class TortugaVideosExtractor extends BaseVideoLinkExtracror {
     }
 
     private static String decryptUrl(String base64Input) {
-        if (base64Input == null || base64Input.isEmpty()) return "";
+        if (Strings.isNullOrEmpty(base64Input))
+            return "";
+
         if (base64Input.endsWith("==")) {
             base64Input = base64Input.replaceAll("==", "");
         }
+        byte[] bytes;
+        try {
+            bytes = Base64.decode(base64Input, Base64.NO_WRAP | Base64.NO_PADDING);
+        } catch (Exception e) {
+            return base64Input;
+        }
 
-        byte[] bytes = Base64.decode(base64Input,
-                Base64.NO_WRAP | Base64.NO_PADDING);
-        String s = new String(bytes, StandardCharsets.UTF_8);
-        return new StringBuilder(s).reverse().toString();
+        if (bytes.length < 2)
+            return base64Input;
+
+        // xor decoder
+        // first byte a seed, alg out[i-1] = in[i] ^ ((seed + 7*(i-1) + 13) % 256)
+        int seed = bytes[0] & 0xFF;
+        byte[] out = new byte[bytes.length - 1];
+        for (int i = 1; i < bytes.length; i++) {
+            int key = (seed + 7 * (i - 1) + 13) % 256;
+            out[i - 1] = (byte) ((bytes[i] & 0xFF) ^ key);
+        }
+        return new String(out, StandardCharsets.UTF_8);
     }
 }
