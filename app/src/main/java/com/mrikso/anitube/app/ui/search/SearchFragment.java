@@ -101,7 +101,7 @@ public class SearchFragment extends Fragment
                     String content = editable.toString();
                     binding.clear.setVisibility(TextUtils.isEmpty(content) ? View.GONE : View.VISIBLE);
                     if (content.length() >= 3) {
-                        quickSearch(content);
+                        //   quickSearch(content);
                     }
                 }
             }

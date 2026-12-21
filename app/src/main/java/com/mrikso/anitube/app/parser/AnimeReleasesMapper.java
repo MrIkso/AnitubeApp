@@ -6,9 +6,9 @@ import com.google.gson.reflect.TypeToken;
 import com.mrikso.anitube.app.model.AnimeListReleases;
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
 import com.mrikso.anitube.app.model.UserModel;
+import com.mrikso.anitube.app.repository.UserProfileRepository;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
-import com.mrikso.anitube.app.repository.UserProfileRepository;
 
 import org.jsoup.nodes.Document;
 
@@ -42,6 +42,16 @@ public class AnimeReleasesMapper {
         String json = gson.toJson(releases);
         // Log.i("AnimeReleasesMapper", json);
         return releases;
+    }
+
+    public AnimeListReleases transformSearch(Document document) {
+        ParserUtils.parseDleHash(document.html());
+        if (PreferencesHelper.getInstance().isLogin()) {
+            homePage.parseUserData(document);
+            userProfileRepository.setUserModel(getUserData());
+        }
+        ArticleStoryParser storyParser = new ArticleStoryParser();
+        return storyParser.getSearchResult(document);
     }
 
     public UserModel getUserData() {

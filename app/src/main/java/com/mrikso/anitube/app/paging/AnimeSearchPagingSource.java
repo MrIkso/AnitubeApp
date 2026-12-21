@@ -7,15 +7,16 @@ import androidx.paging.rxjava3.RxPagingSource;
 
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
 import com.mrikso.anitube.app.network.AnitubeApiService;
+import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.parser.AnimeReleasesMapper;
-
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.core.Single;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class AnimeSearchPagingSource extends RxPagingSource<Integer, AnimeReleaseModel> {
     @NonNull
@@ -42,21 +43,17 @@ public class AnimeSearchPagingSource extends RxPagingSource<Integer, AnimeReleas
         // fist page
         int page = loadParams.getKey() != null ? loadParams.getKey() : 1;
 
-        //  Log.d("AnimeSearchPagingSource", "loadSingle: loading page " + page);
-
         // Send request to server with page number
-        return service.search("search", "search", page, 0, 11, query)
+        return service.search(ApiClient.BASE_URL, "search", "search", query, page)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .flatMap(data -> Single.just(mapper.transform(data)))
+                .flatMap(data -> Single.just(mapper.transformSearch(data)))
                 .map(data -> {
                     maxPage = data.getMaxPage();
                     return data.getAnimeReleases();
                 })
                 .map(animes -> toLoadResult(animes, page))
-                .doOnError((t) -> {
-                    t.printStackTrace();
-                })
+                .doOnError(Throwable::printStackTrace)
                 .onErrorReturn(LoadResult.Error::new);
     }
 
@@ -65,7 +62,7 @@ public class AnimeSearchPagingSource extends RxPagingSource<Integer, AnimeReleas
         //  Log.d("AnimeSearchPagingSource", "toLoadResult:data size " + data.size());
 
         return new LoadResult.Page<>(
-                data, null, !data.isEmpty() && page <= maxPage ? page + 1 : null);
+                data, null, !data.isEmpty() && page < maxPage ? page + 1 : null);
     }
 
     @Nullable

@@ -20,6 +20,7 @@ import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.parser.HomePageParser;
 import com.mrikso.anitube.app.repository.AnitubeRepository;
 import com.mrikso.anitube.app.repository.UserProfileRepository;
+import com.mrikso.anitube.app.utils.CookieSaver;
 import com.mrikso.anitube.app.utils.InternetConnection;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
@@ -36,7 +37,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
-
 @HiltViewModel
 public class HomeFragmentViewModel extends ViewModel {
     private final String TAG = "HomeFragmentViewModel";
@@ -90,7 +90,7 @@ public class HomeFragmentViewModel extends ViewModel {
             loadSate.setValue(LoadState.NO_NETWORK);
             return;
         }
-
+        CookieSaver.fetchAndSaveCookies(App.getApplication(), null);
         Disposable disposable = repository
                 .getHome()
                 .subscribeOn(Schedulers.io())

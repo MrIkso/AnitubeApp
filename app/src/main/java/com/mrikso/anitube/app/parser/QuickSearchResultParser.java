@@ -20,6 +20,7 @@ public class QuickSearchResultParser {
     public  QuickSearchResultParser() {}
 
     public List<SimpleModel> getQuickSearchResults(String json) {
+        Log.d("QuickSearchResultParser", json);
         List<SimpleModel> quickSearchResultList = new ArrayList<>();
         Gson gson = new Gson();
         QickSearchResponse response = gson.fromJson(json, QickSearchResponse.class);

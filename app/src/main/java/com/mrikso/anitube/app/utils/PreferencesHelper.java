@@ -9,6 +9,7 @@ import androidx.preference.PreferenceManager;
 import com.google.common.base.Strings;
 import com.mrikso.anitube.app.App;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class PreferencesHelper {
@@ -32,6 +33,43 @@ public class PreferencesHelper {
                 .edit()
                 .putStringSet(PreferenceKeys.PREF_KEY_COOKIES, cookies)
                 .apply();
+    }
+
+    public void saveOrUpdateCookie(String cookieString) {
+        if (Strings.isNullOrEmpty(cookieString))
+            return;
+
+        Set<String> cookies = getCooikes();
+        if (cookies == null) {
+            cookies = new HashSet<>();
+        } else {
+            cookies = new HashSet<>(cookies);
+        }
+
+        String cookieKey = cookieString.contains(";") ? cookieString.substring(0, cookieString.indexOf(";")).trim() : cookieString.trim();
+        if (cookieKey.contains("=")) {
+            cookieKey = cookieKey.split("=")[0].trim();
+        }
+
+        final String targetKey = cookieKey;
+        cookies.removeIf(existing -> {
+            String existingKey = existing.contains(";") ? existing.substring(0, existing.indexOf(";")).trim() : existing.trim();
+            if (existingKey.contains("=")) {
+                existingKey = existingKey.split("=")[0].trim();
+            }
+            return existingKey.equalsIgnoreCase(targetKey);
+        });
+
+        cookies.add(cookieString);
+        saveCookies(cookies);
+    }
+
+    public void saveOrUpdateCookies(Set<String> newCookies) {
+        if (newCookies == null || newCookies.isEmpty())
+            return;
+        for (String cookie : newCookies) {
+            saveOrUpdateCookie(cookie);
+        }
     }
 
     public Set<String> getCooikes() {

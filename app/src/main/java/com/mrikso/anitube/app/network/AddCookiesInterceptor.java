@@ -4,12 +4,12 @@ import androidx.annotation.NonNull;
 
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
+import java.io.IOException;
+import java.util.Set;
+
 import okhttp3.Interceptor;
 import okhttp3.Request;
 import okhttp3.Response;
-
-import java.io.IOException;
-import java.util.Set;
 
 public class AddCookiesInterceptor implements Interceptor {
 
@@ -18,7 +18,7 @@ public class AddCookiesInterceptor implements Interceptor {
     public Response intercept(Chain chain) throws IOException {
         Request.Builder builder = chain.request().newBuilder();
 
-        if (PreferencesHelper.getInstance().isLogin()) {
+        //  if (PreferencesHelper.getInstance().isLogin()) {
             Set<String> preferences = PreferencesHelper.getInstance().getCooikes();
             for (String cookie : preferences) {
                 builder.addHeader("Cookie", cookie);
@@ -26,7 +26,7 @@ public class AddCookiesInterceptor implements Interceptor {
                 // this
                 // interceptor is used after the normal logging of OkHttp
             }
-        }
+        // }
         return chain.proceed(builder.build());
     }
 }

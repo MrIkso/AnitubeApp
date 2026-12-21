@@ -32,13 +32,16 @@ public interface AnitubeApiService {
     @GET
     Single<Document> getMobilePage(@Header("User-Agent") String userAgent, @Url String url);
 
-    @POST("?do=search")
-    @FormUrlEncoded
-    Single<Document> search(@Field("do") String doAction, @Field("subaction") String subaction, @Field("search_start") int search_start, @Field("full_search") int full_search,
-                            @Field("result_from") int result_from, @Field("story") String story);
+    @GET("/index.php")
+    Single<Document> search(@Header("referer") String referer,
+                            @Query("do") String doAction, @Query("subaction") String subaction,
+                            @Query("story") String story, @Query("page") Integer page);
 
-    @POST("/engine/lazydev/dle_search/ajax.php")
-    @Headers("X-Requested-With: XMLHttpRequest")
+    @POST("/engine/ajax/controller.php?mod=search")
+    @Headers({
+            "X-Requested-With: XMLHttpRequest",
+            "Content-Type: application/x-www-form-urlencoded"
+    })
     @FormUrlEncoded
     Single<String> quickSearch(@Field("story") String story, @Field("dle_hash") String dleHash);
 
