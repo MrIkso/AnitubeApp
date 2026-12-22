@@ -230,12 +230,17 @@ public class DetailsAnimeFragmentViewModel extends ViewModel {
     }
 
     private void parseMobileDetailAnime(Document response) {
-
-        compositeDisposable.add(
-                parser.getMobileDetailsModel(response).subscribeOn(Schedulers.io()).subscribe(v -> {
+        compositeDisposable.add(parser.getMobileDetailsModel(response)
+                .subscribeOn(Schedulers.io())
+                .subscribe(v -> {
                     mobileDetailsModelMutableLiveData.postValue(v);
                     loadSate.postValue(LoadState.DONE);
-                }));
+                }, throwable -> {
+                    Log.e(TAG, throwable.getMessage(), throwable);
+                    // throwable.printStackTrace();
+                    // loadSate.postValue(LoadState.ERROR);
+                })
+        );
     }
 
     @Override

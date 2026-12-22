@@ -26,7 +26,6 @@ import org.jsoup.select.Elements;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -187,7 +186,7 @@ public class DetailsAnimeParser {
         AnimeMobileDetailsModel model = new AnimeMobileDetailsModel();
         Element rootContentElement = doc.selectFirst("div#dle-content");
         Element fullPageElement = rootContentElement.selectFirst("div.full_page");
-        String updateStatus = Objects.requireNonNull(fullPageElement.selectFirst("div.to_view")).text();
+        Element updateStatusElement = fullPageElement.selectFirst("div.anp-added > span");
 
         Element typeElement = fullPageElement.selectFirst("li.vis:has(span:containsOwn(Тип))");
         if (typeElement != null) {
@@ -195,8 +194,9 @@ public class DetailsAnimeParser {
                     typeElement.selectFirst("a"));
             model.setAnimeType(year);
         }
-        //#full_info > ul > li:nth-child(2) > span
-        model.setAnimeUpdateStatus(updateStatus);
+        if (updateStatusElement != null) {
+            model.setAnimeUpdateStatus(updateStatusElement.text());
+        }
         //#full_poster > img
 
         Element posterElement = fullPageElement.selectFirst("#full_poster > img");
