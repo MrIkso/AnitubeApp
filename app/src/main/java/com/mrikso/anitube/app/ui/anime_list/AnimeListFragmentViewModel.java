@@ -65,6 +65,21 @@ public class AnimeListFragmentViewModel extends ViewModel {
                 .subscribe(animePagingData::setValue));
     }
 
+    public void loadByUrl(String url) {
+        if (!InternetConnection.isNetworkAvailable(App.getApplication())) {
+            loadSate.postValue(LoadState.NO_NETWORK);
+            return;
+        }
+        loadSate.postValue(LoadState.LOADING);
+        CoroutineScope viewModelScope = ViewModelKt.getViewModelScope(this);
+        Flowable<PagingData<AnimeReleaseModel>> animePagingDataFlowable = PagingRx.cachedIn(repository.searchByLink(url), viewModelScope);
+
+        compositeDisposable.add(animePagingDataFlowable
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(animePagingData::setValue));
+    }
+
     @Override
     protected void onCleared() {
         super.onCleared();

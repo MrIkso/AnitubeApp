@@ -28,9 +28,9 @@
                 app:contentInsetStart="0dp"
                 app:layout_scrollFlags="scroll|enterAlways">
 
-            <include
-                    android:id="@+id/layout_toolbar"
-                    layout="@layout/layout_toolbar" />
+                <include
+                    android:id="@+id/layout_anime_list_toolbar"
+                    layout="@layout/layout_anime_list_toolbar" />
             </androidx.appcompat.widget.Toolbar>
 
         </com.google.android.material.appbar.AppBarLayout>

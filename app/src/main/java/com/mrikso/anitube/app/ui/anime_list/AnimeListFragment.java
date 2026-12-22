@@ -96,9 +96,14 @@ public class AnimeListFragment extends Fragment {
             binding.swipeRefreshLayout.setRefreshing(false);
         });
 
-        binding.layoutToolbar.searchBtn.setOnClickListener(v -> openSearchFragment());
-        binding.layoutToolbar.searchCardView.setOnClickListener(v -> openSearchFragment());
-        binding.layoutToolbar.profileAvatar.setOnClickListener(v -> openProfileFragment());
+        binding.layoutAnimeListToolbar.searchBtn.setOnClickListener(v -> openSearchFragment());
+        binding.layoutAnimeListToolbar.searchCardView.setOnClickListener(v -> openSearchFragment());
+        binding.layoutAnimeListToolbar.profileAvatar.setOnClickListener(v -> openProfileFragment());
+        binding.layoutAnimeListToolbar.filterBtn.setOnClickListener(v -> {
+            AnimeFilterBottomSheet bottomSheet = new AnimeFilterBottomSheet();
+            bottomSheet.setListener(url -> viewModel.loadByUrl(url));
+            bottomSheet.show(getParentFragmentManager(), AnimeFilterBottomSheet.TAG);
+        });
     }
 
     private void showReadyState() {
@@ -196,10 +201,10 @@ public class AnimeListFragment extends Fragment {
     private void setUserData(UserModel data) {
         if (data != null && !Strings.isNullOrEmpty(data.getUserName())) {
             profileLink = data.getUserUrl();
-            ViewUtils.loadImage(binding.layoutToolbar.profileAvatar, ParserUtils.normalizeUrl(ParserUtils.loadSmartphoneNoAvatar(data.getUserAvatar())));
+            ViewUtils.loadImage(binding.layoutAnimeListToolbar.profileAvatar, ParserUtils.normalizeUrl(ParserUtils.loadSmartphoneNoAvatar(data.getUserAvatar())));
         } else {
             profileLink = null;
-            binding.layoutToolbar.profileAvatar.setImageResource(R.drawable.ic_person);
+            binding.layoutAnimeListToolbar.profileAvatar.setImageResource(R.drawable.ic_person);
         }
     }
 

@@ -8,11 +8,12 @@ import androidx.paging.rxjava3.PagingRx;
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
 import com.mrikso.anitube.app.network.AnitubeApiService;
 import com.mrikso.anitube.app.paging.AnimeReleasePagingSource;
+import com.mrikso.anitube.app.paging.AnimeSearchResultPagingSource;
 import com.mrikso.anitube.app.parser.AnimeReleasesMapper;
 
-import io.reactivex.rxjava3.core.Flowable;
-
 import javax.inject.Inject;
+
+import io.reactivex.rxjava3.core.Flowable;
 
 public class AnimeListRepository {
     private final AnitubeApiService apiService;
@@ -39,6 +40,20 @@ public class AnimeListRepository {
                 //  new AnimeReleaseRemoteMediator(apiService, database, new
                 // AnimeReleasesMapper(preferences)),
                 () -> new AnimeReleasePagingSource(apiService, mapper)); // et paging source
+
+        return PagingRx.getFlowable(pager).doOnError(t -> t.printStackTrace());
+    }
+
+    public Flowable<PagingData<AnimeReleaseModel>> searchByLink(String link) {
+        PagingConfig config = new PagingConfig(
+                11,
+                11,
+                false,
+                11,
+                11 * 600);
+        Pager<Integer, AnimeReleaseModel> pager = new Pager<>(
+                config,
+                () -> new AnimeSearchResultPagingSource(apiService, mapper, link));
 
         return PagingRx.getFlowable(pager).doOnError(t -> t.printStackTrace());
     }
