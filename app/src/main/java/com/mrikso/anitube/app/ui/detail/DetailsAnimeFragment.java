@@ -260,7 +260,6 @@ public class DetailsAnimeFragment extends Fragment
             binding.layoutDescription.llDescription.setVisibility(View.VISIBLE);
             var expandableTextView = binding.layoutDescription.tvDescription;
             expandableTextView.setVisibility(View.VISIBLE);
-            expandableTextView.setClickable(true);
             String decodedDesc = EncodeUtils.htmlDecode(description).toString();
             expandableTextView.setContent(decodedDesc);
             expandableTextView.setOnLongClickListener(v -> {

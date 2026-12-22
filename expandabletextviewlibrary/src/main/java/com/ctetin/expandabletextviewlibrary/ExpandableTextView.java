@@ -1005,7 +1005,7 @@ public class ExpandableTextView extends AppCompatTextView {
         boolean res = super.onTouchEvent(event);
 
         if (dontConsumeNonUrlClicks)
-            return linkHit;
+            return res || linkHit;
 
         //防止选择复制的状态不消失
         if (action == MotionEvent.ACTION_UP) {
