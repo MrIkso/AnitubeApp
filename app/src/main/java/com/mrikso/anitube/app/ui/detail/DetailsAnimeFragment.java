@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.blankj.utilcode.util.ClipboardUtils;
 import com.blankj.utilcode.util.EncodeUtils;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -185,7 +186,10 @@ public class DetailsAnimeFragment extends Fragment
                     cachedOrgName = orgName;
                     orgNameRowBinding.tvValue.setText(orgName);
                     orgNameRowBinding.tvValue.setTextColor(orgNameRowBinding.tvTitle.getCurrentTextColor());
-                    orgNameRowBinding.tvValue.setClickable(false);
+                    orgNameRowBinding.tvValue.setClickable(true);
+                    orgNameRowBinding.tvValue.setFocusable(true);
+                    orgNameRowBinding.tvValue.setTextIsSelectable(true);
+                    orgNameRowBinding.tvValue.setOnClickListener(null);
                 } else {
                     final int color = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, null);
                     orgNameRowBinding.tvValue.setText(R.string.show_original_title);
@@ -256,7 +260,13 @@ public class DetailsAnimeFragment extends Fragment
             binding.layoutDescription.llDescription.setVisibility(View.VISIBLE);
             var expandableTextView = binding.layoutDescription.tvDescription;
             expandableTextView.setVisibility(View.VISIBLE);
-            expandableTextView.setContent(EncodeUtils.htmlDecode(description));
+            expandableTextView.setClickable(true);
+            String decodedDesc = EncodeUtils.htmlDecode(description).toString();
+            expandableTextView.setContent(decodedDesc);
+            expandableTextView.setOnLongClickListener(v -> {
+                ClipboardUtils.copyText(decodedDesc);
+                return true;
+            });
         }
 
         ScreenshotModel trailer = animeDetails.getTrailerModel();
@@ -460,11 +470,19 @@ public class DetailsAnimeFragment extends Fragment
             cachedOrgName = currentOrgName;
             orgNameRowBinding.tvValue.setText(currentOrgName);
             orgNameRowBinding.tvValue.setTextColor(orgNameRowBinding.tvTitle.getCurrentTextColor());
-            orgNameRowBinding.tvValue.setClickable(false);
+            orgNameRowBinding.tvValue.setClickable(true);
+            orgNameRowBinding.tvValue.setEnabled(true);
+            orgNameRowBinding.tvValue.setFocusable(true);
+            orgNameRowBinding.tvValue.setTextIsSelectable(true);
+            orgNameRowBinding.tvValue.setOnClickListener(null);
         } else if (isOrgNameLoaded && !Strings.isNullOrEmpty(cachedOrgName)) {
             orgNameRowBinding.tvValue.setText(cachedOrgName);
             orgNameRowBinding.tvValue.setTextColor(orgNameRowBinding.tvTitle.getCurrentTextColor());
-            orgNameRowBinding.tvValue.setClickable(false);
+            orgNameRowBinding.tvValue.setClickable(true);
+            orgNameRowBinding.tvValue.setEnabled(true);
+            orgNameRowBinding.tvValue.setFocusable(true);
+            orgNameRowBinding.tvValue.setTextIsSelectable(true);
+            orgNameRowBinding.tvValue.setOnClickListener(null);
         } else {
             orgNameRowBinding.tvValue.setText(R.string.show_original_title);
             orgNameRowBinding.tvValue.setTextColor(color);
@@ -531,6 +549,7 @@ public class DetailsAnimeFragment extends Fragment
         row.tvTitle.setText(title);
         row.tvValue.setText(value);
         row.tvValue.setClickable(true);
+        row.tvValue.setTextIsSelectable(true);
         row.tvValue.setMovementMethod(LinkMovementMethod.getInstance());
         table.addView(row.getRoot(), tableRowIndex);
         tableRowIndex++;
