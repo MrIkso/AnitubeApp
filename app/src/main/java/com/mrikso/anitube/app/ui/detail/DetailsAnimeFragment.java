@@ -210,7 +210,7 @@ public class DetailsAnimeFragment extends Fragment
             binding.swipeRefreshLayout.setRefreshing(false);
         });
         binding.loadStateLayout.repeat.setOnClickListener(v -> reloadPage());
-
+        binding.layoutSimilar.viewAllSimilar.setOnClickListener(v -> openSimilarAnimeFragment());
         screenshotsAdapter = new ScreenshotsAdapter();
         screenshotsAdapter.setOnItemClickListener(this);
         binding.layoutScreenshots.recyclerViewScreenshots.setAdapter(screenshotsAdapter);
@@ -598,6 +598,13 @@ public class DetailsAnimeFragment extends Fragment
     private void openCommentsFragment(int animeId) {
         DetailsAnimeFragmentDirections.ActinNavDetailsAnimeInfoNavComments action =
                 DetailsAnimeFragmentDirections.actinNavDetailsAnimeInfoNavComments(animeId);
+        Navigation.findNavController(requireView()).navigate(action);
+    }
+
+    private void openSimilarAnimeFragment() {
+        String similarUrl = currentAnimeDetails.getSimilarAnimeUrl();
+        DetailsAnimeFragmentDirections.ActionNavDetailsAnimeInfoToNavSimilar action =
+                DetailsAnimeFragmentDirections.actionNavDetailsAnimeInfoToNavSimilar(similarUrl);
         Navigation.findNavController(requireView()).navigate(action);
     }
 

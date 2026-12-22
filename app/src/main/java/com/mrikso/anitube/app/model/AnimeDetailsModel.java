@@ -18,6 +18,7 @@ public class AnimeDetailsModel extends AnimeReleaseModel {
     private List<DubbersTeam> dubbersTeamList;
     private List<FranchiseModel> franchiseList;
     private List<BaseAnimeModel> similarAnimeList;
+    private String similarAnimeUrl;
     private boolean hasTorrent;
     private String torrentPageUrl;
     private boolean isHavePlaylistsAjax;
@@ -164,5 +165,13 @@ public class AnimeDetailsModel extends AnimeReleaseModel {
 
     public String getTorrentPageUrl() {
         return torrentPageUrl;
+    }
+
+    public void setSimilarAnimeUrl(String url) {
+        similarAnimeUrl = url;
+    }
+
+    public String getSimilarAnimeUrl() {
+        return similarAnimeUrl;
     }
 }

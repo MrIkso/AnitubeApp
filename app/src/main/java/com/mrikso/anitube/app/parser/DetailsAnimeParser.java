@@ -139,9 +139,10 @@ public class DetailsAnimeParser {
         animeDetailsModel.setRating(ParserUtils.parseRatingBlock(rootContentElement));
 
         // витягування схожих аніме
-        // body > div.content > div:nth-child(10) > div > ul
-        // #dle-content > article > div:nth-child(8) > div > ul
-        Element similarsElement = doc.selectFirst("div > ul.portfolio_items");
+        Element similarsElement = doc.selectFirst("div.box:has(ul.portfolio_items)");
+        if (similarsElement == null) {
+            similarsElement = rootContentElement.selectFirst("div.box:has(ul.portfolio_items)");
+        }
         if (similarsElement != null) {
             parseSimilarBlock(similarsElement, animeDetailsModel);
         }
@@ -341,6 +342,12 @@ public class DetailsAnimeParser {
                 BaseAnimeModel similarModel = new BaseAnimeModel(animeId, title, posterUrl, animeUrl);
                 similarsList.add(similarModel);
             }
+        }
+
+        Element viewAllElement = element.selectFirst("a.anisim-all");
+        if (viewAllElement != null) {
+            String similarAllUrl = viewAllElement.attr("href");
+            model.setSimilarAnimeUrl(similarAllUrl);
         }
 
         model.setSimilarAnimeList(similarsList);

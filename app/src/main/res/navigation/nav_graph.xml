@@ -129,7 +129,9 @@
         <action
             android:id="@+id/actin_nav_details_anime_info_nav_comments"
             app:destination="@id/nav_comments" />
-
+        <action
+            android:id="@+id/action_nav_details_anime_info_to_nav_similar"
+            app:destination="@id/nav_similar" />
     </fragment>
 
     <fragment
@@ -292,6 +294,18 @@
         <argument
             android:name="urlPage"
             app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_similar"
+        android:name="com.mrikso.anitube.app.ui.similar.SimilarAnimeFragment"
+        tools:layout="@layout/fragment_similar_anime">
+        <argument
+            android:name="urlPage"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_nav_similar_to_nav_details_anime_info"
+            app:destination="@id/nav_details_anime_info" />
     </fragment>
 
 </navigation>
