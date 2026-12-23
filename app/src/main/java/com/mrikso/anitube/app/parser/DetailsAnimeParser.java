@@ -175,6 +175,21 @@ public class DetailsAnimeParser {
             }
         }
 
+        Element subBtn = doc.selectFirst(".subscribe-trigger-btn");
+        boolean isSubscribed = false;
+        if (subBtn != null && subBtn.hasClass("is-subscribed")) {
+            isSubscribed = true;
+        } else {
+            Element activeSegment = doc.selectFirst(".segmented-control[data-team='*'] .segment.active");
+            if (activeSegment != null) {
+                String val = activeSegment.attr("data-value");
+                if (!Strings.isNullOrEmpty(val) && !"none".equals(val)) {
+                    isSubscribed = true;
+                }
+            }
+        }
+        animeDetailsModel.setSubscribed(isSubscribed);
+
         //animeDetailsModel.setTrailerModel(trailerModel);
 
         //Gson gson = new GsonBuilder().setPrettyPrinting().create();

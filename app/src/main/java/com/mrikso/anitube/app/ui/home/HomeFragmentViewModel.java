@@ -44,7 +44,7 @@ public class HomeFragmentViewModel extends ViewModel {
     private final AnitubeRepository repository;
     private final UserProfileRepository userProfileRepository;
 
-    private final CompositeDisposable compositeDisposable = new CompositeDisposable();
+    private final CompositeDisposable disposables = new CompositeDisposable();
     private final MutableLiveData<LoadState> loadSate = new MutableLiveData<>(LoadState.LOADING);
     private final MutableLiveData<List<InteresingModel>> interesingAnime = new MutableLiveData<>(null);
     private final MutableLiveData<List<BaseAnimeModel>> bestAnime = new MutableLiveData<>(null);
@@ -54,6 +54,7 @@ public class HomeFragmentViewModel extends ViewModel {
     private final MutableLiveData<List<SimpleModel>> genresList = new MutableLiveData<>(null);
     private final MutableLiveData<List<ActionModel>> actionList = new MutableLiveData<>(null);
     private final MutableLiveData<UserModel> userData = new MutableLiveData<>(null);
+    private final MutableLiveData<Integer> badgeCount = new MutableLiveData<>(0);
 
     private final HomePageParser homePageParser;
     private boolean singleLoad = false;
@@ -67,7 +68,7 @@ public class HomeFragmentViewModel extends ViewModel {
     }
 
     private void initUserProfileSubscription() {
-        compositeDisposable.add(userProfileRepository.getUserModelPublishSubject()
+        disposables.add(userProfileRepository.getUserModelPublishSubject()
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(userData::postValue));
@@ -91,6 +92,7 @@ public class HomeFragmentViewModel extends ViewModel {
             return;
         }
         CookieSaver.fetchAndSaveCookies(App.getApplication(), null);
+        fetchBadgeCount();
         Disposable disposable = repository
                 .getHome()
                 .subscribeOn(Schedulers.io())
@@ -109,7 +111,7 @@ public class HomeFragmentViewModel extends ViewModel {
                             loadSate.setValue(LoadState.ERROR);
                         });
 
-        compositeDisposable.add(disposable);
+        disposables.add(disposable);
     }
 
     private void createActionList() {
@@ -142,6 +144,25 @@ public class HomeFragmentViewModel extends ViewModel {
                 userProfileRepository.setUserModel(homePageParser.getUser());
             });
         }
+    }
+
+    private void fetchBadgeCount() {
+        if (!PreferencesHelper.getInstance().isLogin()) {
+            badgeCount.setValue(0);
+            return;
+        }
+
+        String dleHash = PreferencesHelper.getInstance().getDleHash();
+        disposables.add(repository.getNotificationsBadge(dleHash)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(response -> {
+                    if (response != null) {
+                        badgeCount.setValue(response.getNoticeCount());
+                    }
+                }, throwable -> {
+                    // Ignore background badge errors
+                }));
     }
 
     public LiveData<LoadState> getLoadState() {
@@ -180,9 +201,13 @@ public class HomeFragmentViewModel extends ViewModel {
         return actionList;
     }
 
+    public LiveData<Integer> getBadgeCount() {
+        return badgeCount;
+    }
+
     @Override
     protected void onCleared() {
         super.onCleared();
-        compositeDisposable.dispose();
+        disposables.dispose();
     }
 }

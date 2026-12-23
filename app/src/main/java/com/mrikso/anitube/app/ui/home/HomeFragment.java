@@ -142,6 +142,7 @@ public class HomeFragment extends Fragment
             viewModel.reloadHome();
             binding.swipeRefreshLayout.setRefreshing(false);
         });
+        binding.layoutToolbar.notificationsBtn.setOnClickListener((v) -> openNotificationsFragment());
     }
 
     private void updateParallax() {
@@ -289,6 +290,14 @@ public class HomeFragment extends Fragment
             }
         });
         viewModel.getUserData().observe(getViewLifecycleOwner(), this::setUserData);
+        viewModel.getBadgeCount().observe(getViewLifecycleOwner(), v -> {
+            if (v > 0) {
+                binding.layoutToolbar.tvNotificationBadge.setText(String.valueOf(v));
+                binding.layoutToolbar.tvNotificationBadge.setVisibility(View.VISIBLE);
+            } else {
+                binding.layoutToolbar.tvNotificationBadge.setVisibility(View.INVISIBLE);
+            }
+        });
     }
 
     @Override
@@ -330,6 +339,11 @@ public class HomeFragment extends Fragment
         HomeFragmentDirections.ActionNavHomeToNavSimpleList action =
                 HomeFragmentDirections.actionNavHomeToNavSimpleList(isCallendar);
         Navigation.findNavController(requireView()).navigate(action);
+    }
+
+    private void openNotificationsFragment() {
+        Navigation.findNavController(requireView())
+                .navigate(HomeFragmentDirections.actionNavHomeToNavNotifications());
     }
 
     private void setUserData(UserModel data) {

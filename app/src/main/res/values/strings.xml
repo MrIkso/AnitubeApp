@@ -89,11 +89,11 @@
     <string name="action_set_unwatch_status">Не переглянуто</string>
     <string name="action_set_watch_status">Переглянуто</string>
     <string name="action_open_in_browser">Відкрити в браузері</string>
-	<string name="dialog_confirm_title">Підтвердьте дію</string>
-	<string name="dialog_confirm_logout">Ви дійсно хочете вийти з аккаунту?</string>
-	<string name="dialog_confirm_delete_from_history">Ви дійсно хочете видалити з історії перегляду?</string>
-	<string name="dialog_confirm_delete_from_bookmarks">Ви дійсно хочете видалити із закладок?</string>
-	
+    <string name="dialog_confirm_title">Підтвердьте дію</string>
+    <string name="dialog_confirm_logout">Ви дійсно хочете вийти з аккаунту?</string>
+    <string name="dialog_confirm_delete_from_history">Ви дійсно хочете видалити з історії перегляду?</string>
+    <string name="dialog_confirm_delete_from_bookmarks">Ви дійсно хочете видалити із закладок?</string>
+
     <string name="release_action_add_to_list">Додати до списку</string>
     <string name="release_action_add_to_bookmarks">Додати до улюблених</string>
     <string name="release_action_remove_from_bookmarks">Видалити з улюблених</string>
@@ -125,7 +125,7 @@
     <string name="version_summary">Версія %s білд (%d)</string>
     <string name="state_no_data">Немає даних</string>
     <string name="state_no_data_history_desc">Почніть переглядати аніме і тут з\'являється історія вашого перегляду</string>
-	<string name="state_no_data_comments_desc">Коментарі відсутні</string>
+    <string name="state_no_data_comments_desc">Коментарі відсутні</string>
     <string name="state_no_data_collection_desc">Колекція порожня</string>
     <string name="state_no_data_anime_list_desc">Список аніме порожній</string>
     <string name="state_no_data_years_list_desc">Список років порожній</string>
@@ -145,7 +145,7 @@
     <string name="problem_location_download">Неможливо завантажити по вказаному шляху</string>
     <string name="download_pending">Завантаження розпочалося</string>
     <string name="download_completed">Завантаження завершилось успішно</string>
-	<string name="comments">Коментарі</string>
+    <string name="comments">Коментарі</string>
     <string name="don_t_have_an_account">Немає акаунту</string>
     <string name="sign_up">Реєстрація</string>
     <string name="register">Зареєсруватися</string>
@@ -241,4 +241,17 @@
     <string name="list_will">Заплановано</string>
     <string name="list_poned">Відкладено</string>
     <string name="list_aband">Покинуто</string>
+
+    <string name="subscribe">Підписатися</string>
+    <string name="subscribed">Підписано</string>
+    <string name="subscribed_success">Ви підписалися на оновлення!</string>
+    <string name="unsubscribed_success">Ви відписалися від оновлень!</string>
+    <string name="notifications_title">Сповіщення</string>
+    <string name="no_notifications">Сповіщень немає</string>
+    <string name="mark_all_read">Прочитати все</string>
+    <string name="delete_all_notifications">Видалити все</string>
+    <string name="delete_all_notifications_confirm">Видалити всі сповіщення?</string>
+    <string name="notifications_marked_all_read">Усі сповіщення прочитано</string>
+    <string name="notifications_deleted_all">Усі сповіщення видалено</string>
+    <string name="need_login">Необхідно авторизуватися</string>
 </resources>

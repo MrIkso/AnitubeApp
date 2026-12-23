@@ -3,6 +3,7 @@ package com.mrikso.anitube.app.network;
 import com.mrikso.anitube.app.model.ChangeStatusResponse;
 import com.mrikso.anitube.app.model.CommentsResponse;
 import com.mrikso.anitube.app.model.OrgNameResponse;
+import com.mrikso.anitube.app.network.response.NotificationResponse;
 
 import org.jsoup.nodes.Document;
 
@@ -117,6 +118,32 @@ public interface AnitubeApiService {
                                 @Field("g_recaptcha_response") String g_recaptcha_response,
                                 @Field("allow_subscribe") int allowSubscribe,
                                 @Field("user_hash") String userHash);
+
+    @GET("/engine/ajax/controller.php?mod=notifications")
+    @Headers("X-Requested-With: XMLHttpRequest")
+    Single<NotificationResponse> getNotifications(
+            @Query("action") String action,
+            @Query("notif_id") String notifId,
+            @Query("user_hash") String userHash
+    );
+
+    @GET("/engine/ajax/controller.php?mod=notifications")
+    @Headers("X-Requested-With: XMLHttpRequest")
+    Single<NotificationResponse> setSubscription(
+            @Query("post_id") int postId,
+            @Query("subaction") String subaction,
+            @Query("team") String team,
+            @Query("value") String value,
+            @Query("user_hash") String userHash
+    );
+
+    @GET("/engine/ajax/controller.php?mod=notifications")
+    @Headers("X-Requested-With: XMLHttpRequest")
+    Single<NotificationResponse> getSubscribeOptions(
+            @Query("post_id") int postId,
+            @Query("subaction") String subaction,
+            @Query("user_hash") String userHash
+    );
 
     /*@POST("/engine/ajax/controller.php?mod=registration")
     @Headers("X-Requested-With: XMLHttpRequest")

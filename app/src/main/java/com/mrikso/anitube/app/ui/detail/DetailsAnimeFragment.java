@@ -47,6 +47,7 @@ import com.mrikso.anitube.app.model.ScreenshotModel;
 import com.mrikso.anitube.app.model.SimpleModel;
 import com.mrikso.anitube.app.model.WatchAnimeStatusModel;
 import com.mrikso.anitube.app.ui.dialogs.ChangeAnimeStatusDialog;
+import com.mrikso.anitube.app.ui.dialogs.SubscribeBottomSheetDialog;
 import com.mrikso.anitube.app.ui.dialogs.TorrentSelectionDialog;
 import com.mrikso.anitube.app.utils.DialogUtils;
 import com.mrikso.anitube.app.utils.DownloadUtils;
@@ -375,6 +376,21 @@ public class DetailsAnimeFragment extends Fragment
             );
 
             newActions.add(bookmarkItem);
+
+            ActionItem subscribeItem = new ActionItem(
+                    ActionItem.ID.SUBSCRIBE,
+                    animeDetails.isSubscribed() ? R.drawable.ic_bell_active : R.drawable.ic_bell,
+                    animeDetails.isSubscribed() ? R.string.subscribed : R.string.subscribe,
+                    true
+            );
+            if (animeDetails.isSubscribed()) {
+                subscribeItem.setCurrentIconResId(R.drawable.ic_bell_active);
+                subscribeItem.setCurrentDisplayText(getString(R.string.subscribed));
+            } else {
+                subscribeItem.setCurrentIconResId(R.drawable.ic_bell);
+                subscribeItem.setCurrentDisplayText(getString(R.string.subscribe));
+            }
+            newActions.add(subscribeItem);
         }
 
         newActions.add(new ActionItem(
@@ -752,6 +768,9 @@ public class DetailsAnimeFragment extends Fragment
             case STATUS:
                 handleChangeStatusClick();
                 break;
+            case SUBSCRIBE:
+                handleSubscribeClick();
+                break;
             case SHARE:
                 IntentUtils.shareLink(requireContext(), animeUrl);
                 break;
@@ -765,5 +784,16 @@ public class DetailsAnimeFragment extends Fragment
                 handleOpenOnHikka();
                 break;
         }
+    }
+
+    private void handleSubscribeClick() {
+        if (currentAnimeDetails == null)
+            return;
+        SubscribeBottomSheetDialog dialog = SubscribeBottomSheetDialog.newInstance(animeId);
+        dialog.setListener(isSubscribed -> {
+            currentAnimeDetails.setSubscribed(isSubscribed);
+            updateReleaseActions(currentAnimeDetails);
+        });
+        dialog.show(getParentFragmentManager(), SubscribeBottomSheetDialog.TAG);
     }
 }

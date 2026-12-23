@@ -13,6 +13,7 @@ import com.mrikso.anitube.app.model.AnimeDetailsModel;
 import com.mrikso.anitube.app.model.AnimeMobileDetailsModel;
 import com.mrikso.anitube.app.model.LoadState;
 import com.mrikso.anitube.app.network.ApiClient;
+import com.mrikso.anitube.app.network.response.NotificationResponse;
 import com.mrikso.anitube.app.parser.DetailsAnimeParser;
 import com.mrikso.anitube.app.repository.AnitubeRepository;
 import com.mrikso.anitube.app.repository.HikkaRepository;
@@ -155,6 +156,18 @@ public class DetailsAnimeFragmentViewModel extends ViewModel {
                     newModel.setFavorites(isAdd);
                     detailsModel.postValue(newModel);
                 }));
+    }
+
+    public Single<NotificationResponse> toggleSubscription(int animeId, boolean currentSubscribed) {
+        return anitubeRepository.toggleAnimeSubscription(animeId, !currentSubscribed, preferencesHelper.getDleHash());
+    }
+
+    public Single<NotificationResponse> getSubscribeOptions(int animeId) {
+        return anitubeRepository.getSubscribeOptions(animeId, preferencesHelper.getDleHash());
+    }
+
+    public Single<NotificationResponse> setAnimeTeamSubscription(int animeId, String team, String value) {
+        return anitubeRepository.setAnimeTeamSubscription(animeId, team, value, preferencesHelper.getDleHash());
     }
 
     public void changeAnimeStatus(int animeId, int viewStatus, String referer) {

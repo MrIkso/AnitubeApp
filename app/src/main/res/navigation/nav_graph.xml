@@ -29,6 +29,9 @@
         <action
             android:id="@+id/action_nav_home_to_nav_simple_list"
             app:destination="@id/nav_simple_list" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_notifications"
+            app:destination="@id/nav_notifications" />
     </fragment>
 
     <fragment
@@ -46,6 +49,9 @@
         <action
             android:id="@+id/action_nav_anime_list_to_nav_profile"
             app:destination="@id/nav_profile" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_notifications"
+            app:destination="@id/nav_notifications" />
     </fragment>
 
     <fragment
@@ -230,6 +236,9 @@
         <action
             android:id="@+id/action_nav_collections_to_nav_profile"
             app:destination="@id/nav_profile" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_notifications"
+            app:destination="@id/nav_notifications" />
     </fragment>
 
     <fragment
@@ -305,6 +314,15 @@
             app:argType="string" />
         <action
             android:id="@+id/action_nav_similar_to_nav_details_anime_info"
+            app:destination="@id/nav_details_anime_info" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_notifications"
+        android:name="com.mrikso.anitube.app.ui.notifications.NotificationsFragment"
+        tools:layout="@layout/fragment_notifications">
+        <action
+            android:id="@+id/action_nav_notifications_to_nav_details_anime_info"
             app:destination="@id/nav_details_anime_info" />
     </fragment>
 

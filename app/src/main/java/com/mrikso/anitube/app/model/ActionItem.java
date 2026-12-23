@@ -22,6 +22,7 @@ public class ActionItem {
     public enum ID {
         BOOKMARK,
         STATUS,
+        SUBSCRIBE,
         SHARE,
         TORRENT,
         COMMENT,

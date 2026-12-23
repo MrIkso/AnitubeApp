@@ -1,0 +1,95 @@
+package com.mrikso.anitube.app.adapters;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.common.base.Strings;
+import com.mrikso.anitube.app.R;
+import com.mrikso.anitube.app.databinding.ItemNotificationBinding;
+import com.mrikso.anitube.app.model.NotificationModel;
+import com.mrikso.anitube.app.utils.ParserUtils;
+import com.mrikso.anitube.app.utils.ViewUtils;
+
+public class NotificationsAdapter extends ListAdapter<NotificationModel, NotificationsAdapter.ViewHolder> {
+
+    public interface OnNotificationClickListener {
+        void onItemClick(NotificationModel model);
+
+        void onDeleteClick(NotificationModel model);
+    }
+
+    private final OnNotificationClickListener listener;
+
+    public NotificationsAdapter(OnNotificationClickListener listener) {
+        super(new DiffUtil.ItemCallback<>() {
+            @Override
+            public boolean areItemsTheSame(@NonNull NotificationModel oldItem, @NonNull NotificationModel newItem) {
+                return oldItem.getId() != null && oldItem.getId().equals(newItem.getId());
+            }
+
+            @Override
+            public boolean areContentsTheSame(@NonNull NotificationModel oldItem, @NonNull NotificationModel newItem) {
+                return oldItem.equals(newItem);
+            }
+        });
+        this.listener = listener;
+    }
+
+    @NonNull
+    @Override
+    public NotificationsAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        return new NotificationsAdapter.ViewHolder(ItemNotificationBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.bind(getItem(position), listener);
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        private final ItemNotificationBinding binding;
+
+        public ViewHolder(@NonNull ItemNotificationBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+
+        public void bind(NotificationModel model, OnNotificationClickListener listener) {
+            binding.tvTitle.setText(model.getTitle());
+            binding.tvMessage.setText(model.getMessage());
+
+            if (!Strings.isNullOrEmpty(model.getDate())) {
+                binding.tvDate.setVisibility(View.VISIBLE);
+                binding.tvDate.setText(model.getDate());
+            } else {
+                binding.tvDate.setVisibility(View.GONE);
+            }
+
+            binding.unreadDot.setVisibility(model.isRead() ? View.GONE : View.VISIBLE);
+
+            if (!Strings.isNullOrEmpty(model.getAvatarUrl())) {
+                ViewUtils.loadImage(binding.ivAvatar, ParserUtils.normalizeUrl(model.getAvatarUrl()));
+            } else {
+                binding.ivAvatar.setImageResource(R.drawable.ic_bell);
+            }
+
+            itemView.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onItemClick(model);
+                }
+            });
+
+            binding.btnDelete.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onDeleteClick(model);
+                }
+            });
+        }
+    }
+}

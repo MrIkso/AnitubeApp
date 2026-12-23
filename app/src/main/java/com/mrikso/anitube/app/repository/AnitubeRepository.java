@@ -7,6 +7,7 @@ import com.mrikso.anitube.app.model.CommentsResponse;
 import com.mrikso.anitube.app.model.OrgNameResponse;
 import com.mrikso.anitube.app.network.AnitubeApiService;
 import com.mrikso.anitube.app.network.ApiClient;
+import com.mrikso.anitube.app.network.response.NotificationResponse;
 import com.mrikso.anitube.app.utils.ParserUtils;
 
 import org.jsoup.Jsoup;
@@ -112,6 +113,42 @@ public class AnitubeRepository {
         return anitubeApi.getOrgName(referer, animeId);
     }
 
+    public Single<NotificationResponse> getNotificationsBadge(String dleHash) {
+        return anitubeApi.getNotifications("badge", "false", dleHash);
+    }
+
+    public Single<NotificationResponse> getNotificationsList(String dleHash) {
+        return anitubeApi.getNotifications("list", null, dleHash);
+    }
+
+    public Single<NotificationResponse> markNotificationRead(String notifId, String dleHash) {
+        return anitubeApi.getNotifications("read", notifId, dleHash);
+    }
+
+    public Single<NotificationResponse> deleteNotification(String notifId, String dleHash) {
+        return anitubeApi.getNotifications("delete", notifId, dleHash);
+    }
+
+    public Single<NotificationResponse> markAllNotificationsRead(String dleHash) {
+        return anitubeApi.getNotifications("full_read", null, dleHash);
+    }
+
+    public Single<NotificationResponse> deleteAllNotifications(String dleHash) {
+        return anitubeApi.getNotifications("full_delete", null, dleHash);
+    }
+
+    public Single<NotificationResponse> toggleAnimeSubscription(int animeId, boolean subscribe, String dleHash) {
+        String subaction = subscribe ? "all" : "none";
+        return anitubeApi.setSubscription(animeId, "set_subscription", "*", subaction, dleHash);
+    }
+
+    public Single<NotificationResponse> getSubscribeOptions(int animeId, String dleHash) {
+        return anitubeApi.getSubscribeOptions(animeId, "subscribe_options", dleHash);
+    }
+
+    public Single<NotificationResponse> setAnimeTeamSubscription(int animeId, String team, String value, String dleHash) {
+        return anitubeApi.setSubscription(animeId, "set_subscription", team, value, dleHash);
+    }
 
     /*public Single<Document> checkName(String name, String dleHash) {
         return anitubeApi.checkName(name, dleHash);
