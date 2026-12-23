@@ -21,6 +21,7 @@ public class NotificationsAdapter extends ListAdapter<NotificationModel, Notific
     public interface OnNotificationClickListener {
         void onItemClick(NotificationModel model);
 
+        void onToggleReadClick(NotificationModel model);
         void onDeleteClick(NotificationModel model);
     }
 
@@ -61,6 +62,8 @@ public class NotificationsAdapter extends ListAdapter<NotificationModel, Notific
         }
 
         public void bind(NotificationModel model, OnNotificationClickListener listener) {
+            if (model == null)
+                return;
             binding.tvTitle.setText(model.getTitle());
             binding.tvMessage.setText(model.getMessage());
 
@@ -71,7 +74,7 @@ public class NotificationsAdapter extends ListAdapter<NotificationModel, Notific
                 binding.tvDate.setVisibility(View.GONE);
             }
 
-            binding.unreadDot.setVisibility(model.isRead() ? View.GONE : View.VISIBLE);
+            updateReadStateUi(model.isRead());
 
             if (!Strings.isNullOrEmpty(model.getAvatarUrl())) {
                 ViewUtils.loadImage(binding.ivAvatar, ParserUtils.normalizeUrl(model.getAvatarUrl()));
@@ -85,11 +88,24 @@ public class NotificationsAdapter extends ListAdapter<NotificationModel, Notific
                 }
             });
 
+            binding.btnToggleRead.setOnClickListener(v -> {
+                model.setRead(!model.isRead());
+                updateReadStateUi(model.isRead());
+                if (listener != null) {
+                    listener.onToggleReadClick(model);
+                }
+            });
+
             binding.btnDelete.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onDeleteClick(model);
                 }
             });
+        }
+
+        private void updateReadStateUi(boolean isRead) {
+            binding.unreadDot.setVisibility(isRead ? View.GONE : View.VISIBLE);
+            binding.btnToggleRead.setImageResource(isRead ? R.drawable.ic_undo : R.drawable.ic_done);
         }
     }
 }

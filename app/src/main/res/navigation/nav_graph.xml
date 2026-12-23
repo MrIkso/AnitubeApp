@@ -324,6 +324,30 @@
         <action
             android:id="@+id/action_nav_notifications_to_nav_details_anime_info"
             app:destination="@id/nav_details_anime_info" />
+        <action
+            android:id="@+id/action_nav_notifications_to_nav_all_notifications"
+            app:destination="@id/nav_all_notifications" />
+        <action
+            android:id="@+id/action_nav_notifications_to_nav_my_subscriptions"
+            app:destination="@id/nav_my_subscriptions" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_all_notifications"
+        android:name="com.mrikso.anitube.app.ui.all_notifications.AllNotificationsFragment"
+        tools:layout="@layout/fragment_all_notifications">
+        <action
+            android:id="@+id/action_nav_all_notifications_to_nav_details_anime_info"
+            app:destination="@id/nav_details_anime_info" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_my_subscriptions"
+        android:name="com.mrikso.anitube.app.ui.my_subscriptions.MySubscriptionsFragment"
+        tools:layout="@layout/fragment_my_subscriptions">
+        <action
+            android:id="@+id/action_nav_notifications_to_nav_details_anime_info"
+            app:destination="@id/nav_details_anime_info" />
     </fragment>
 
 </navigation>

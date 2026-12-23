@@ -29,7 +29,7 @@ public class NotificationsViewModel extends ViewModel {
     private final CompositeDisposable disposables = new CompositeDisposable();
     private final NotificationsParser parser = new NotificationsParser();
 
-    private final MutableLiveData<List<NotificationModel>> notificationsLiveData = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<List<NotificationModel>> notificationsLiveData = new MutableLiveData<>();
     private final MutableLiveData<Integer> badgeCountLiveData = new MutableLiveData<>(0);
     private final MutableLiveData<LoadState> loadStateLiveData = new MutableLiveData<>(LoadState.LOADING);
 
@@ -96,6 +96,33 @@ public class NotificationsViewModel extends ViewModel {
                     }
                 }, throwable -> {
                     // Ignore background badge errors
+                }));
+    }
+
+    public void toggleRead(NotificationModel model) {
+        if (!preferencesHelper.isLogin() || model == null || Strings.isNullOrEmpty(model.getId())) {
+            return;
+        }
+
+        boolean newReadState = !model.isRead();
+        model.setRead(newReadState);
+        List<NotificationModel> currentList = new ArrayList<>(notificationsLiveData.getValue() != null ? notificationsLiveData.getValue() : new ArrayList<>());
+        notificationsLiveData.setValue(currentList);
+
+        String dleHash = preferencesHelper.getDleHash();
+        io.reactivex.rxjava3.core.Single<com.mrikso.anitube.app.network.response.NotificationResponse> single = newReadState ?
+                repository.markNotificationRead(model.getId(), dleHash) :
+                repository.markNotificationUnread(model.getId(), dleHash);
+
+        disposables.add(single
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(response -> {
+                    if (response != null) {
+                        badgeCountLiveData.setValue(response.getNoticeCount());
+                    }
+                }, throwable -> {
+                    // Ignored
                 }));
     }
 

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingVertical="8dp">
+    android:paddingVertical="4dp">
 
     <TextView
         android:id="@+id/tv_team_name"
@@ -16,14 +17,14 @@
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:scrollbars="none">
 
-        <LinearLayout
-            android:id="@+id/layout_segments"
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chip_group_segments"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal" />
+            app:singleSelection="true" />
     </HorizontalScrollView>
 
 </LinearLayout>

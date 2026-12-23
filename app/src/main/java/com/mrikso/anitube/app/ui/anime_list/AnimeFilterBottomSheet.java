@@ -12,11 +12,11 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.DialogAnimeFilterBinding;
 import com.mrikso.anitube.app.model.SimpleModel;
+import com.mrikso.anitube.app.ui.dialogs.base.RoundedBottomSheetDialogFragment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ import java.util.List;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
-public class AnimeFilterBottomSheet extends BottomSheetDialogFragment {
+public class AnimeFilterBottomSheet extends RoundedBottomSheetDialogFragment {
     public static final String TAG = "AnimeFilterBottomSheet";
     private DialogAnimeFilterBinding binding;
     private AnimeFilterViewModel viewModel;
@@ -59,7 +59,6 @@ public class AnimeFilterBottomSheet extends BottomSheetDialogFragment {
     }
 
     private void initViews() {
-        binding.btnClose.setOnClickListener(v -> dismiss());
         binding.btnApply.setOnClickListener(v -> applyFilter());
         binding.btnReset.setOnClickListener(v -> resetFilter());
 
@@ -248,5 +247,6 @@ public class AnimeFilterBottomSheet extends BottomSheetDialogFragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        viewModel = null;
     }
 }

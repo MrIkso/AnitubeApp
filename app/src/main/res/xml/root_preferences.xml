@@ -78,6 +78,13 @@
     <PreferenceCategory app:title="@string/others_cat_title">
 
         <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:icon="@drawable/ic_bell"
+            app:key="pref_key_background_notifications"
+            app:summary="@string/background_notifications_summary"
+            app:title="@string/background_notifications_title" />
+
+        <SwitchPreferenceCompat
             app:defaultValue="false"
             app:icon="@drawable/ic_read_more"
             app:key="load_additional_anime_information"

@@ -155,6 +155,7 @@ dependencies {
     // LiveData
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.preference.ktx)
+    implementation(libs.androidx.work.runtime)
 
     // Room
     implementation(libs.androidx.room.runtime)

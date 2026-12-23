@@ -34,7 +34,7 @@ public class NotificationsParser {
                 }
             }
 
-            boolean isRead = !item.hasClass("unread");
+            boolean isRead = item.selectFirst(".ntf-btn--read") == null;
 
             Element titleElem = item.selectFirst(".ntf-title, .title, strong, b");
             Element messageElem = item.selectFirst(".ntf-text, .text, .content, p, span.ntf-msg");

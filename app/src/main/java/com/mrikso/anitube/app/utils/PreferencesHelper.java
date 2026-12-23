@@ -192,6 +192,22 @@ public class PreferencesHelper {
         return preferences.getBoolean(PreferenceKeys.PREF_KEY_LOAD_ADDITIONAL_ANIME_INFO, false);
     }
 
+    public boolean isBackgroundNotificationsEnabled() {
+        return preferences.getBoolean(PreferenceKeys.PREF_KEY_BACKGROUND_NOTIFICATIONS, true);
+    }
+
+    public void setBackgroundNotificationsEnabled(boolean enable) {
+        preferences.edit().putBoolean(PreferenceKeys.PREF_KEY_BACKGROUND_NOTIFICATIONS, enable).apply();
+    }
+
+    public String getLastNotificationId() {
+        return preferences.getString(PreferenceKeys.PREF_KEY_LAST_NOTIFICATION_ID, "");
+    }
+
+    public void setLastNotificationId(String id) {
+        preferences.edit().putString(PreferenceKeys.PREF_KEY_LAST_NOTIFICATION_ID, id).apply();
+    }
+
     public void applyThemeMode(String mode) {
         switch (mode) {
             case "dark":

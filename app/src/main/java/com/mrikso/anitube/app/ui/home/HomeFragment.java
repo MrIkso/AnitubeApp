@@ -63,6 +63,14 @@ public class HomeFragment extends Fragment
         viewModel.loadHome();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.fetchBadgeCount();
+        }
+    }
+
     @Nullable
     @Override
     public View onCreateView(

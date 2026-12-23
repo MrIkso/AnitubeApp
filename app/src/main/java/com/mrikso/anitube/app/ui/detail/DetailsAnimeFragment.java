@@ -789,7 +789,8 @@ public class DetailsAnimeFragment extends Fragment
     private void handleSubscribeClick() {
         if (currentAnimeDetails == null)
             return;
-        SubscribeBottomSheetDialog dialog = SubscribeBottomSheetDialog.newInstance(animeId);
+        String activeSub = currentAnimeDetails.getActiveSubscriptionValue();
+        SubscribeBottomSheetDialog dialog = SubscribeBottomSheetDialog.newInstance(animeId, activeSub);
         dialog.setListener(isSubscribed -> {
             currentAnimeDetails.setSubscribed(isSubscribed);
             updateReleaseActions(currentAnimeDetails);

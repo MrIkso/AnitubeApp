@@ -1,10 +1,16 @@
 package com.mrikso.anitube.app.ui.main;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -16,6 +22,7 @@ import com.mrikso.anitube.app.databinding.ActivityMainBinding;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
+import com.mrikso.anitube.app.worker.NotificationsWorker;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -28,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
     private long lastBottomNavClickTime = 0;
     private int lastBottomNavItemId = -1;
     private static final long DOUBLE_TAP_TIMEOUT = 500;
+    private ActivityResultLauncher<String> notificationPermissionLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,6 +90,18 @@ public class MainActivity extends AppCompatActivity {
         });
 
         handleIntent(getIntent());
+
+        notificationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                isGranted -> {
+                    if (isGranted) {
+                        NotificationsWorker.scheduleWork(this);
+                    } else {
+                        ViewUtils.showSnackbar(this, "Enable notifications in settings to get updates");
+                    }
+                });
+
+        requestNotificationPermissionIfNeeded();
     }
 
     private void navigateToRoot(int itemId) {
@@ -147,7 +167,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void handleIntent(Intent intent) {
-        if (intent != null && intent.getData() != null) {
+        if (intent == null) {
+            return;
+        }
+        if (intent.getBooleanExtra("open_notifications", false)) {
+            if (navController != null && navController.getCurrentDestination() != null
+                    && navController.getCurrentDestination().getId() != R.id.nav_notifications) {
+                navController.navigate(R.id.nav_notifications);
+            }
+            return;
+        }
+        if (intent.getData() != null) {
             String uriLink = intent.getData().toString();
             // hikka login case
             if (uriLink.contains("anitube://auth?reference=")) {
@@ -162,6 +192,19 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 ViewUtils.showSnackbar(this, "This url not supported");
             }
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) {
+                NotificationsWorker.scheduleWork(this);
+            } else {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        } else {
+            NotificationsWorker.scheduleWork(this);
         }
     }
 }

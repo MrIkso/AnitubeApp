@@ -4,20 +4,20 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.chip.Chip;
 import com.google.common.base.Strings;
 import com.mrikso.anitube.app.R;
+import com.mrikso.anitube.app.adapters.SubscribeTeamsAdapter;
+import com.mrikso.anitube.app.databinding.DialogSubscribeAdvancedBinding;
+import com.mrikso.anitube.app.model.subscription.SubscribeTeamModel;
+import com.mrikso.anitube.app.model.subscription.TeamSegment;
 import com.mrikso.anitube.app.ui.detail.DetailsAnimeFragmentViewModel;
+import com.mrikso.anitube.app.ui.dialogs.base.RoundedBottomSheetDialogFragment;
 import com.mrikso.anitube.app.utils.ViewUtils;
 
 import org.jsoup.Jsoup;
@@ -25,26 +25,25 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
+public class SubscribeBottomSheetDialog extends RoundedBottomSheetDialogFragment {
     public static final String TAG = "SubscribeBottomSheetDialog";
     private static final String ARG_ANIME_ID = "anime_id";
+    private static final String ARG_ACTIVE_SUB = "active_sub";
 
     private int animeId;
+    private String activeSubscriptionValue = "none";
     private DetailsAnimeFragmentViewModel viewModel;
     private final CompositeDisposable disposables = new CompositeDisposable();
 
-    private MaterialButton btnSubNone;
-    private MaterialButton btnSubAll;
-    private MaterialButton btnToggleAdvanced;
-    private LinearLayout layoutAdvancedContainer;
-    private MaterialButton btnSubSub;
-    private MaterialButton btnSubOzv;
-    private ProgressBar progressTeams;
-    private LinearLayout layoutTeamsList;
+    private DialogSubscribeAdvancedBinding binding;
+    private SubscribeTeamsAdapter teamsAdapter;
     private boolean isAdvancedLoaded = false;
 
     public interface OnSubscribeChangedListener {
@@ -53,10 +52,11 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
 
     private OnSubscribeChangedListener listener;
 
-    public static SubscribeBottomSheetDialog newInstance(int animeId) {
+    public static SubscribeBottomSheetDialog newInstance(int animeId, String activeSubscriptionValue) {
         SubscribeBottomSheetDialog dialog = new SubscribeBottomSheetDialog();
         Bundle args = new Bundle();
         args.putInt(ARG_ANIME_ID, animeId);
+        args.putString(ARG_ACTIVE_SUB, activeSubscriptionValue);
         dialog.setArguments(args);
         return dialog;
     }
@@ -70,13 +70,15 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
             animeId = getArguments().getInt(ARG_ANIME_ID);
+            activeSubscriptionValue = getArguments().getString(ARG_ACTIVE_SUB, "none");
         }
     }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.dialog_subscribe_advanced, container, false);
+        binding = DialogSubscribeAdvancedBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
@@ -84,29 +86,44 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(DetailsAnimeFragmentViewModel.class);
 
-        btnSubNone = view.findViewById(R.id.btn_sub_none);
-        btnSubAll = view.findViewById(R.id.btn_sub_all);
-        btnToggleAdvanced = view.findViewById(R.id.btn_toggle_advanced);
-        layoutAdvancedContainer = view.findViewById(R.id.layout_advanced_container);
-        btnSubSub = view.findViewById(R.id.btn_sub_sub);
-        btnSubOzv = view.findViewById(R.id.btn_sub_ozv);
-        progressTeams = view.findViewById(R.id.progress_teams);
-        layoutTeamsList = view.findViewById(R.id.layout_teams_list);
+        binding.btnClose.setOnClickListener(v -> dismiss());
 
-        btnSubNone.setOnClickListener(v -> setGlobalSubscription("none"));
-        btnSubAll.setOnClickListener(v -> setGlobalSubscription("all"));
-        btnSubSub.setOnClickListener(v -> setGlobalSubscription("sub"));
-        btnSubOzv.setOnClickListener(v -> setGlobalSubscription("ozv"));
+        teamsAdapter = new SubscribeTeamsAdapter(this::setTeamSubscription);
+        binding.recyclerTeams.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerTeams.setAdapter(teamsAdapter);
 
-        btnToggleAdvanced.setOnClickListener(v -> {
-            boolean isVisible = layoutAdvancedContainer.getVisibility() == View.VISIBLE;
-            layoutAdvancedContainer.setVisibility(isVisible ? View.GONE : View.VISIBLE);
-            btnToggleAdvanced.setText(isVisible ? "Точніше (субтитри / озвучення / команди) ▼" : "Точніше (субтитри / озвучення / команди) ▲");
+        binding.chipSubNone.setOnClickListener(v -> setGlobalSubscription("none"));
+        binding.chipSubAll.setOnClickListener(v -> setGlobalSubscription("all"));
+        binding.chipSubSub.setOnClickListener(v -> setGlobalSubscription("sub"));
+        binding.chipSubOzv.setOnClickListener(v -> setGlobalSubscription("ozv"));
+
+        binding.btnToggleAdvanced.setOnClickListener(v -> {
+            boolean isVisible = binding.layoutAdvancedContainer.getVisibility() == View.VISIBLE;
+            binding.layoutAdvancedContainer.setVisibility(isVisible ? View.GONE : View.VISIBLE);
+            binding.btnToggleAdvanced.setIconResource(isVisible ? R.drawable.ic_down : R.drawable.ic_up);
 
             if (!isVisible && !isAdvancedLoaded) {
                 loadSubscribeOptions();
             }
         });
+
+        updateGlobalSelection(activeSubscriptionValue);
+    }
+
+    private void updateGlobalSelection(String val) {
+        if ("none".equals(val)) {
+            binding.chipSubNone.setChecked(true);
+        } else if ("all".equals(val)) {
+            binding.chipSubAll.setChecked(true);
+        } else if ("sub".equals(val)) {
+            binding.chipSubSub.setChecked(true);
+            binding.layoutAdvancedContainer.setVisibility(View.VISIBLE);
+            binding.btnToggleAdvanced.setIconResource(R.drawable.ic_up);
+        } else if ("ozv".equals(val)) {
+            binding.chipSubOzv.setChecked(true);
+            binding.layoutAdvancedContainer.setVisibility(View.VISIBLE);
+            binding.btnToggleAdvanced.setIconResource(R.drawable.ic_up);
+        }
     }
 
     private void setGlobalSubscription(String value) {
@@ -130,43 +147,29 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
     }
 
     private void loadSubscribeOptions() {
-        progressTeams.setVisibility(View.VISIBLE);
+        binding.progressTeams.setVisibility(View.VISIBLE);
         disposables.add(viewModel.getSubscribeOptions(animeId)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(response -> {
-                    progressTeams.setVisibility(View.GONE);
+                    binding.progressTeams.setVisibility(View.GONE);
                     if (response != null && response.isStatus() && !Strings.isNullOrEmpty(response.getHtml())) {
                         isAdvancedLoaded = true;
                         parseAndShowTeamsHtml(response.getHtml());
                     } else {
-                        layoutTeamsList.removeAllViews();
-                        TextView tv = new TextView(requireContext());
-                        tv.setText("Не вдалося завантажити команди");
-                        layoutTeamsList.addView(tv);
+                        teamsAdapter.submitList(new ArrayList<>());
                     }
                 }, throwable -> {
-                    progressTeams.setVisibility(View.GONE);
-                    layoutTeamsList.removeAllViews();
-                    TextView tv = new TextView(requireContext());
-                    tv.setText("Не вдалося завантажити команди");
-                    layoutTeamsList.addView(tv);
+                    binding.progressTeams.setVisibility(View.GONE);
+                    teamsAdapter.submitList(new ArrayList<>());
                 }));
     }
 
     private void parseAndShowTeamsHtml(String html) {
-        layoutTeamsList.removeAllViews();
         Document doc = Jsoup.parse(html);
         Elements rows = doc.select(".subscribe-team-row");
 
-        if (rows.isEmpty()) {
-            TextView tv = new TextView(requireContext());
-            tv.setText(doc.text());
-            tv.setPadding(0, 16, 0, 16);
-            layoutTeamsList.addView(tv);
-            return;
-        }
-
+        List<SubscribeTeamModel> teamModels = new ArrayList<>();
         for (Element row : rows) {
             Element nameElem = row.selectFirst(".subscribe-team-name");
             if (nameElem == null)
@@ -174,33 +177,17 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
             String teamName = nameElem.text();
             Elements buttons = row.select(".segmented-control button.segment");
 
-            View rowView = LayoutInflater.from(requireContext()).inflate(R.layout.item_subscribe_team_row, layoutTeamsList, false);
-            TextView tvTeamName = rowView.findViewById(R.id.tv_team_name);
-            LinearLayout layoutSegments = rowView.findViewById(R.id.layout_segments);
-
-            tvTeamName.setText(teamName);
-
+            List<TeamSegment> segments = new ArrayList<>();
             for (Element btn : buttons) {
                 String val = btn.attr("data-value");
                 String label = btn.text();
                 boolean isActive = btn.hasClass("active");
-
-                Chip segmentBtn = (Chip) LayoutInflater.from(requireContext()).inflate(R.layout.item_filter_chip, layoutSegments, false);
-                segmentBtn.setText(label);
-                if (isActive) {
-                    ;
-                    segmentBtn.setChecked(true);
-                }
-
-                segmentBtn.setOnClickListener(v -> {
-                    setTeamSubscription(teamName, val);
-                });
-
-                layoutSegments.addView(segmentBtn);
+                segments.add(new TeamSegment(val, label, isActive));
             }
-
-            layoutTeamsList.addView(rowView);
+            teamModels.add(new SubscribeTeamModel(teamName, segments));
         }
+
+        teamsAdapter.submitList(teamModels);
     }
 
     private void setTeamSubscription(String team, String value) {
@@ -213,7 +200,9 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
                         if (listener != null) {
                             listener.onSubscribeChanged(true);
                         }
-                        loadSubscribeOptions();
+                        if (isAdvancedLoaded) {
+                            loadSubscribeOptions();
+                        }
                     } else {
                         ViewUtils.showSnackbar(requireActivity(), R.string.oh_something_went_wrong);
                     }
@@ -223,8 +212,15 @@ public class SubscribeBottomSheetDialog extends BottomSheetDialogFragment {
     }
 
     @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
         disposables.clear();
+        viewModel = null;
     }
 }

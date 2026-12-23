@@ -254,4 +254,18 @@
     <string name="notifications_marked_all_read">Усі сповіщення прочитано</string>
     <string name="notifications_deleted_all">Усі сповіщення видалено</string>
     <string name="need_login">Необхідно авторизуватися</string>
+
+    <string name="subscribe_dialog_title">На що підписатися?</string>
+    <string name="quick_subscribe">Швидка підписка:</string>
+    <string name="my_subscriptions">Мої підписки</string>
+    <string name="all_notifications">Всі сповіщення</string>
+    <string name="not_subscribed">Не підписано</string>
+    <string name="subscribe_all">Усе</string>
+    <string name="subscribe_advanced_toggle">Точніше (субтитри / озвучення / команди)</string>
+    <string name="subscribe_general_note">Це підписка одразу на всі команди тайтлу. Якщо треба лише одну - оберіть її нижче.</string>
+    <string name="loading_teams">Завантаження команд...</string>
+    <string name="failed_load_teams">Не вдалося завантажити команди</string>
+
+    <string name="background_notifications_title" translatable="false">Фонові сповіщення</string>
+    <string name="background_notifications_summary" translatable="false">Періодично перевіряти нові серії та сповіщення</string>
 </resources>

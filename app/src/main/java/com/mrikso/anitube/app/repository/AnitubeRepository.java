@@ -118,11 +118,15 @@ public class AnitubeRepository {
     }
 
     public Single<NotificationResponse> getNotificationsList(String dleHash) {
-        return anitubeApi.getNotifications("list", null, dleHash);
+        return anitubeApi.getNotifications("list", "false", dleHash);
     }
 
     public Single<NotificationResponse> markNotificationRead(String notifId, String dleHash) {
         return anitubeApi.getNotifications("read", notifId, dleHash);
+    }
+
+    public Single<NotificationResponse> markNotificationUnread(String notifId, String dleHash) {
+        return anitubeApi.getNotifications("unread", notifId, dleHash);
     }
 
     public Single<NotificationResponse> deleteNotification(String notifId, String dleHash) {
@@ -148,6 +152,10 @@ public class AnitubeRepository {
 
     public Single<NotificationResponse> setAnimeTeamSubscription(int animeId, String team, String value, String dleHash) {
         return anitubeApi.setSubscription(animeId, "set_subscription", team, value, dleHash);
+    }
+
+    public Single<NotificationResponse> unsubscribeSubscription(int newsId, String team, String type, String dleHash) {
+        return anitubeApi.setSubscription(newsId, "unsubscribe", team, type, dleHash);
     }
 
     /*public Single<Document> checkName(String name, String dleHash) {

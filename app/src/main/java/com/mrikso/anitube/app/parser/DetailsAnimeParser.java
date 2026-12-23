@@ -177,18 +177,19 @@ public class DetailsAnimeParser {
 
         Element subBtn = doc.selectFirst(".subscribe-trigger-btn");
         boolean isSubscribed = false;
-        if (subBtn != null && subBtn.hasClass("is-subscribed")) {
-            isSubscribed = true;
-        } else {
-            Element activeSegment = doc.selectFirst(".segmented-control[data-team='*'] .segment.active");
-            if (activeSegment != null) {
-                String val = activeSegment.attr("data-value");
-                if (!Strings.isNullOrEmpty(val) && !"none".equals(val)) {
-                    isSubscribed = true;
-                }
+        String activeSubscriptionValue = "none";
+        Element activeSegment = doc.selectFirst(".segmented-control[data-team='*'] .segment.active");
+        if (activeSegment != null) {
+            activeSubscriptionValue = activeSegment.attr("data-value");
+            if (!Strings.isNullOrEmpty(activeSubscriptionValue) && !"none".equals(activeSubscriptionValue)) {
+                isSubscribed = true;
             }
         }
+        if (subBtn != null && subBtn.hasClass("is-subscribed")) {
+            isSubscribed = true;
+        }
         animeDetailsModel.setSubscribed(isSubscribed);
+        animeDetailsModel.setActiveSubscriptionValue(activeSubscriptionValue);
 
         //animeDetailsModel.setTrailerModel(trailerModel);
 

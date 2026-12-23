@@ -8,6 +8,11 @@ public class ApiClient {
 
     public static final String BASE_URL = "https://anitube.in.ua";
     public static final String RANDOM_ANIME_URl = BASE_URL + "/?do=random_anime";
+
+    public static final String ALL_NOTIFICATIONS_URl = BASE_URL + "/notifications/?do=notifications";
+
+    public static final String MY_SUBSCRIPTIONS_URl = BASE_URL + "/subscriptions";
+
     public static final String PROFILE_BG_URL = "https://anitube.in.ua/templates/smartphone/images/profile_bg.jpg";
     public static final String ANIME_CAROUSEL_BG_URL =
             "https://anitube.in.ua/templates/AniTubenew/images/images/slider/slayd2.png";

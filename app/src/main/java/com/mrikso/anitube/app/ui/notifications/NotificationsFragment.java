@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -18,8 +19,11 @@ import com.mrikso.anitube.app.adapters.NotificationsAdapter;
 import com.mrikso.anitube.app.databinding.FragmentNotificationsBinding;
 import com.mrikso.anitube.app.model.NotificationModel;
 import com.mrikso.anitube.app.utils.DialogUtils;
+import com.mrikso.anitube.app.utils.LoadStateHelper;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 import com.mrikso.anitube.app.utils.ViewUtils;
+
+import java.util.List;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -29,6 +33,7 @@ public class NotificationsFragment extends Fragment implements NotificationsAdap
     private NotificationsViewModel viewModel;
     private FragmentNotificationsBinding binding;
     private NotificationsAdapter adapter;
+    private LoadStateHelper loadStateHelper;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -54,31 +59,14 @@ public class NotificationsFragment extends Fragment implements NotificationsAdap
     }
 
     private void initViews() {
-        binding.loadStateLayout.repeat.setOnClickListener(v -> viewModel.loadNotifications());
+        loadStateHelper = new LoadStateHelper(binding.loadStateLayout, binding.swipeRefreshLayout);
+        loadStateHelper.setOnRetryListener(() -> viewModel.loadNotifications());
+
         binding.toolbar.setNavigationOnClickListener(v -> Navigation.findNavController(requireView()).popBackStack());
 
         if (PreferencesHelper.getInstance().isLogin()) {
             binding.toolbar.inflateMenu(R.menu.notifications_menu);
-            binding.toolbar.setOnMenuItemClickListener(item -> {
-                int id = item.getItemId();
-                if (id == R.id.action_mark_all_read) {
-                    viewModel.markAllRead();
-                    ViewUtils.showSnackbar(requireActivity(), R.string.notifications_marked_all_read);
-                    return true;
-                } else if (id == R.id.action_delete_all) {
-                    DialogUtils.showConfirmation(
-                            requireContext(),
-                            R.string.dialog_confirm_title,
-                            R.string.notifications_deleted_all,
-                            () -> {
-                                viewModel.deleteAll();
-                                ViewUtils.showSnackbar(requireActivity(), R.string.notifications_deleted_all);
-                            }
-                    );
-                    return true;
-                }
-                return false;
-            });
+            binding.toolbar.setOnMenuItemClickListener(item -> handleMenuItemClick(item.getItemId()));
         }
 
         adapter = new NotificationsAdapter(this);
@@ -91,46 +79,68 @@ public class NotificationsFragment extends Fragment implements NotificationsAdap
         });
     }
 
-    private void initObservers() {
-        viewModel.getLoadState().observe(getViewLifecycleOwner(), loadState -> {
-            if (loadState == null)
-                return;
+    private boolean handleMenuItemClick(@IdRes int id) {
+        if (id == R.id.action_mark_all_read) {
+            viewModel.markAllRead();
+            ViewUtils.showSnackbar(requireActivity(), R.string.notifications_marked_all_read);
+            return true;
+        } else if (id == R.id.action_delete_all) {
+            DialogUtils.showConfirmation(
+                    requireContext(),
+                    R.string.dialog_confirm_title,
+                    R.string.notifications_deleted_all,
+                    () -> {
+                        viewModel.deleteAll();
+                        ViewUtils.showSnackbar(requireActivity(), R.string.notifications_deleted_all);
+                    }
+            );
+            return true;
+        } else if (id == R.id.action_my_subscription) {
+            Navigation.findNavController(requireView()).navigate(NotificationsFragmentDirections.actionNavNotificationsToNavMySubscriptions());
+            return true;
+        } else if (id == R.id.action_all_notifications) {
+            Navigation.findNavController(requireView()).navigate(NotificationsFragmentDirections.actionNavNotificationsToNavAllNotifications());
+            return true;
+        }
+        return false;
+    }
 
-            switch (loadState) {
+    private void initObservers() {
+        viewModel.getLoadState().observe(getViewLifecycleOwner(), state -> {
+            if (state == null) return;
+            switch (state) {
                 case LOADING:
-                    binding.loadStateLayout.progressBar.setVisibility(View.VISIBLE);
-                    binding.loadStateLayout.errorLayout.setVisibility(View.GONE);
-                    break;
-                case DONE:
-                    binding.loadStateLayout.progressBar.setVisibility(View.GONE);
-                    binding.loadStateLayout.errorLayout.setVisibility(View.GONE);
+                    loadStateHelper.showLoading();
                     break;
                 case ERROR:
                 case NO_NETWORK:
-                    binding.loadStateLayout.progressBar.setVisibility(View.GONE);
-                    binding.loadStateLayout.errorLayout.setVisibility(View.VISIBLE);
+                    loadStateHelper.showError(R.string.error_load);
+                    break;
+                case DONE:
+                    updateContentOrEmpty();
                     break;
             }
         });
 
         viewModel.getNotifications().observe(getViewLifecycleOwner(), list -> {
-            if (!PreferencesHelper.getInstance().isLogin()) {
-                binding.recyclerViewNotifications.setVisibility(View.GONE);
-                binding.layoutEmpty.setVisibility(View.VISIBLE);
-                binding.tvEmptyMessage.setText(R.string.need_login);
-                return;
-            }
-
-            if (list == null || list.isEmpty()) {
-                binding.recyclerViewNotifications.setVisibility(View.GONE);
-                binding.layoutEmpty.setVisibility(View.VISIBLE);
-                binding.tvEmptyMessage.setText(R.string.no_notifications);
-            } else {
-                binding.layoutEmpty.setVisibility(View.GONE);
-                binding.recyclerViewNotifications.setVisibility(View.VISIBLE);
-                adapter.submitList(list);
+            adapter.submitList(list);
+            if (viewModel.getLoadState().getValue() == com.mrikso.anitube.app.model.LoadState.DONE) {
+                updateContentOrEmpty();
             }
         });
+    }
+
+    private void updateContentOrEmpty() {
+        if (!PreferencesHelper.getInstance().isLogin()) {
+            loadStateHelper.showEmpty(R.string.need_login);
+            return;
+        }
+        List<NotificationModel> list = viewModel.getNotifications().getValue();
+        if (list == null || list.isEmpty()) {
+            loadStateHelper.showEmpty(R.string.no_notifications);
+        } else {
+            loadStateHelper.showContent();
+        }
     }
 
     @Override
@@ -139,10 +149,17 @@ public class NotificationsFragment extends Fragment implements NotificationsAdap
             return;
         viewModel.markRead(model);
 
-        if (!Strings.isNullOrEmpty(model.getTargetUrl())) {
+        if (!Strings.isNullOrEmpty(model.getAnimeUrl())) {
             NotificationsFragmentDirections.ActionNavNotificationsToNavDetailsAnimeInfo animeInfo
-                    = NotificationsFragmentDirections.actionNavNotificationsToNavDetailsAnimeInfo(model.getTargetUrl());
+                    = NotificationsFragmentDirections.actionNavNotificationsToNavDetailsAnimeInfo(model.getAnimeUrl());
             Navigation.findNavController(requireView()).navigate(animeInfo);
+        }
+    }
+
+    @Override
+    public void onToggleReadClick(NotificationModel model) {
+        if (model != null) {
+            viewModel.toggleRead(model);
         }
     }
 
@@ -151,5 +168,11 @@ public class NotificationsFragment extends Fragment implements NotificationsAdap
         if (model != null) {
             viewModel.deleteNotification(model);
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

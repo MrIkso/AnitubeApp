@@ -85,11 +85,11 @@
             android:paddingStart="4dp"
             android:paddingEnd="4dp"
             android:textSize="10sp"
-            android:textColor="?attr/colorError"
+            android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible"
-            tools:text="10" />
+            tools:text="100" />
     </FrameLayout>
 
     <com.google.android.material.imageview.ShapeableImageView

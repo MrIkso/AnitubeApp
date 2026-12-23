@@ -146,7 +146,7 @@ public class HomeFragmentViewModel extends ViewModel {
         }
     }
 
-    private void fetchBadgeCount() {
+    public void fetchBadgeCount() {
         if (!PreferencesHelper.getInstance().isLogin()) {
             badgeCount.setValue(0);
             return;

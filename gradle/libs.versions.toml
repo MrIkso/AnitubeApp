@@ -1,25 +1,25 @@
 [versions]
-android-gradle-plugin = "9.5.0"
+android-gradle-plugin = "9.5.3"
 commonsText = "1.15.0"
 kotlin = "2.4.21"
-ksp = "2.3.13"
+ksp = "2.3.14"
 appcompat = "1.8.0"
 circleimageview = "3.1.0"
-glide = "5.0.9"
+glide = "5.0.10"
 coreSplashscreen = "1.2.0"
-gson = "2.14.0"
-hiltAndroid = "2.60.1"
-jsoup = "1.22.1"
-lifecycleViewmodel = "2.11.0"
+gson = "2.15.0"
+hiltAndroid = "2.61"
+jsoup = "1.24.1"
+lifecycleViewmodel = "2.11.1"
 loggingInterceptor = "5.5.1"
 m3u8Parser = "0.30"
 material = "1.14.0"
 constraintlayout = "2.2.2"
 newpipeextractor = "v0.24.0"
-nextlib = "1.11.1-0.17.0"
-okhttp3Integration = "5.0.9"
+nextlib = "1.11.1-0.19.0"
+okhttp3Integration = "5.0.10"
 paging = "3.5.3"
-media3Exoplayer = "1.11.1"
+media3Exoplayer = "1.11.2"
 preferenceKtx = "1.2.1"
 recyclerview = "1.4.0"
 retrofit = "3.0.0"
@@ -35,7 +35,8 @@ utilcodex = "1.31.1"
 annotationJvm = "1.11.0"
 navigationFragmentKtx = "2.9.0"
 navigationUiKtx = "2.9.0"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
+work = "2.12.0"
 
 [libraries]
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
@@ -92,6 +93,7 @@ subsampling-scale-image-view = { module = "com.davemorrissey.labs:subsampling-sc
 utilcodex = { module = "com.blankj:utilcodex", version.ref = "utilcodex" }
 androidx-annotation-jvm = { group = "androidx.annotation", name = "annotation-jvm", version.ref = "annotationJvm" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }

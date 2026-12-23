@@ -3,12 +3,12 @@ package com.mrikso.anitube.app.model;
 import com.google.common.base.Objects;
 
 public class NotificationModel {
-    private String id;
-    private String title;
-    private String message;
-    private String date;
-    private String targetUrl;
-    private String avatarUrl;
+    private final String id;
+    private final String title;
+    private final String message;
+    private final String date;
+    private final String targetUrl;
+    private final String avatarUrl;
     private boolean isRead;
 
     public NotificationModel(String id, String title, String message, String date, String targetUrl, String avatarUrl, boolean isRead) {
@@ -37,7 +37,7 @@ public class NotificationModel {
         return date;
     }
 
-    public String getTargetUrl() {
+    public String getAnimeUrl() {
         return targetUrl;
     }
 

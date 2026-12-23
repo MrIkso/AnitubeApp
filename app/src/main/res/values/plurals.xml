@@ -47,4 +47,10 @@
         <item quantity="one">рік</item>
         <item quantity="other">років</item>
     </plurals>
+
+    <plurals name="new_notifications_count">
+        <item quantity="one">%d нове сповіщення</item>
+        <item quantity="few">%d нові сповіщення</item>
+        <item quantity="other">%d нових сповіщень</item>
+    </plurals>
 </resources>

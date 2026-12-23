@@ -5,6 +5,7 @@ import android.app.Application;
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.DynamicColorsOptions;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
+import com.mrikso.anitube.app.worker.NotificationsWorker;
 
 import dagger.hilt.android.HiltAndroidApp;
 
@@ -25,6 +26,13 @@ public class App extends Application {
         }
 
         preferenceHelper.applyThemeMode(preferenceHelper.getThemeMode());
+
+        if (BuildConfig.DEBUG && preferenceHelper.isLogin()) {
+            NotificationsWorker.debugRunNow(this);
+        }
+        if (preferenceHelper.isBackgroundNotificationsEnabled() && preferenceHelper.isLogin()) {
+            NotificationsWorker.scheduleWork(this);
+        }
 
         Thread.setDefaultUncaughtExceptionHandler(new CrashHandler(this));
     }

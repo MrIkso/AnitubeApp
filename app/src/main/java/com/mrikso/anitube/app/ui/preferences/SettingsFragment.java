@@ -25,6 +25,7 @@ import com.mrikso.anitube.app.utils.PreferenceKeys;
 import com.mrikso.anitube.app.utils.PreferenceUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
+import com.mrikso.anitube.app.worker.NotificationsWorker;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import okhttp3.HttpUrl;
@@ -69,6 +70,8 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
 
         bindOnPreferenceChangeListener(PreferenceKeys.PREF_PLAYER_SWIPE_CONTROLS);
         bindOnPreferenceChangeListener(PreferenceKeys.PREF_PLAYER_AUTOPLAY_NEXT_EPISODE);
+
+        bindOnPreferenceChangeListener(PreferenceKeys.PREF_KEY_BACKGROUND_NOTIFICATIONS);
 
         // Open website Preference
         Preference hikkaLogin = findPreference(PreferenceKeys.PREF_KEY_HIKKA_LOGIN);
@@ -130,6 +133,15 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
             case PREF_KEY_THEME:
                 PreferenceUtils.setPrefString(requireContext(), key, newValue.toString());
                 prefHelper.applyThemeMode(newValue.toString());
+                break;
+            case PreferenceKeys.PREF_KEY_BACKGROUND_NOTIFICATIONS:
+                boolean enableBg = (Boolean) newValue;
+                prefHelper.setBackgroundNotificationsEnabled(enableBg);
+                if (enableBg) {
+                    NotificationsWorker.scheduleWork(requireContext());
+                } else {
+                    NotificationsWorker.cancelWork(requireContext());
+                }
                 break;
         }
         return true;

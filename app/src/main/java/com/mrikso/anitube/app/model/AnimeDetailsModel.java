@@ -23,6 +23,7 @@ public class AnimeDetailsModel extends AnimeReleaseModel {
     private String torrentPageUrl;
     private boolean isHavePlaylistsAjax;
     private boolean isSubscribed;
+    private String activeSubscriptionValue = "none";
 
     public AnimeDetailsModel(int animeId, String title, String animeUrl) {
         super(animeId, title, animeUrl);
@@ -42,6 +43,14 @@ public class AnimeDetailsModel extends AnimeReleaseModel {
 
     public void setSubscribed(boolean subscribed) {
         isSubscribed = subscribed;
+    }
+
+    public String getActiveSubscriptionValue() {
+        return activeSubscriptionValue;
+    }
+
+    public void setActiveSubscriptionValue(String activeSubscriptionValue) {
+        this.activeSubscriptionValue = activeSubscriptionValue;
     }
 
     public void setOriginalTitle(String originalTitle) {
