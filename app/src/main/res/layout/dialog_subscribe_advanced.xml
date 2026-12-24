@@ -14,7 +14,6 @@
         android:gravity="center"
         android:padding="16dp"
         android:text="@string/subscribe_dialog_title"
-        android:textColor="?attr/colorOnSurface"
         android:textSize="20sp" />
 
     <androidx.core.widget.NestedScrollView

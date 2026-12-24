@@ -15,7 +15,6 @@
         android:gravity="center"
         android:padding="16dp"
         android:text="@string/anime_filter_dialog_title"
-        android:textColor="?attr/colorOnSurface"
         android:textSize="20sp" />
 
     <!-- Scrollable Content -->
