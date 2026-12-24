@@ -19,6 +19,7 @@ import com.mrikso.anitube.app.network.AddCookiesInterceptor;
 import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.network.UserAgentInterceptor;
 import com.mrikso.anitube.app.ui.main.MainActivity;
+import com.mrikso.anitube.app.utils.InternetConnection;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
 import java.util.HashSet;
@@ -49,9 +50,13 @@ public class SplashActivity extends AppCompatActivity {
 
         // Sync saved cookies to CookieManager
         syncCookiesToManager();
-
-        // Check site status (detect 403 / cf_clearance)
-        checkSiteStatus();
+        if (InternetConnection.isNetworkAvailable(this)) {
+            // Check site status (detect 403 / cf_clearance)
+            checkSiteStatus();
+        } else {
+            Log.d(TAG, "No internet connection. Proceeding to MainActivity.");
+            proceedToMain();
+        }
     }
 
     private void syncCookiesToManager() {
