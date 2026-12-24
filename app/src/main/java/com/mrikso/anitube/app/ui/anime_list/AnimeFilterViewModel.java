@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.mrikso.anitube.app.model.LoadState;
 import com.mrikso.anitube.app.model.SimpleModel;
+import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.parser.AnimeFilterParser;
 import com.mrikso.anitube.app.repository.AnitubeRepository;
 
@@ -57,7 +58,7 @@ public class AnimeFilterViewModel extends ViewModel {
 
     public void loadFilterData() {
         loadState.setValue(LoadState.LOADING);
-        repository.getPage("https://anitube.in.ua/anime/")
+        repository.getPage(ApiClient.ANIME_PAGE_URL)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(new SingleObserver<Document>() {
@@ -84,7 +85,7 @@ public class AnimeFilterViewModel extends ViewModel {
     }
 
     public String buildFilterUrl() {
-        HttpUrl.Builder urlBuilder = HttpUrl.parse("https://anitube.in.ua/pidbirka/").newBuilder();
+        HttpUrl.Builder urlBuilder = HttpUrl.parse(ApiClient.ANIME_FILTERED_PAGE_URL).newBuilder();
         urlBuilder.addQueryParameter("sort", sort);
         urlBuilder.addQueryParameter("dir", dir);
 

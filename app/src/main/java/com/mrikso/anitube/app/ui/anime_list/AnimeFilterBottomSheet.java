@@ -16,6 +16,7 @@ import com.google.android.material.chip.Chip;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.DialogAnimeFilterBinding;
 import com.mrikso.anitube.app.model.SimpleModel;
+import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.ui.dialogs.base.RoundedBottomSheetDialogFragment;
 
 import java.util.ArrayList;
@@ -238,7 +239,7 @@ public class AnimeFilterBottomSheet extends RoundedBottomSheetDialogFragment {
 
     private void resetFilter() {
         if (listener != null) {
-            listener.onFilterApplied("https://anitube.in.ua/anime/");
+            listener.onFilterApplied(ApiClient.ANIME_PAGE_URL);
         }
         dismiss();
     }
