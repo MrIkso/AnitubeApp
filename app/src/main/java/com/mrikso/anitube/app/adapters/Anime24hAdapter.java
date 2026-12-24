@@ -100,7 +100,7 @@ public class Anime24hAdapter extends ListAdapter<Anime24hItem, RecyclerView.View
 
         public void bind(TodayAnimeModel model) {
             binding.title.setText(model.getTitle());
-            binding.timeBadge.setText(model.getTime());
+            binding.timeBadge.setText(String.format("Додано %s", model.getTime()));
             binding.dseria.setText(model.getDescriptionSeria());
             binding.episode.setText(model.getEpisode());
 
