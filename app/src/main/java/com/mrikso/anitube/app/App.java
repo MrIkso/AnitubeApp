@@ -27,10 +27,11 @@ public class App extends Application {
 
         preferenceHelper.applyThemeMode(preferenceHelper.getThemeMode());
 
-        if (BuildConfig.DEBUG && preferenceHelper.isLogin()) {
+        /*if (*//*BuildConfig.DEBUG && *//*preferenceHelper.isLogin()) {
             NotificationsWorker.debugRunNow(this);
-        }
+        }*/
         if (preferenceHelper.isBackgroundNotificationsEnabled() && preferenceHelper.isLogin()) {
+            NotificationsWorker.debugRunNow(this);
             NotificationsWorker.scheduleWork(this);
         }
 
