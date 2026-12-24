@@ -3,30 +3,38 @@ package com.mrikso.anitube.app.ui.splash;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 
 import com.mrikso.anitube.app.BuildConfig;
 import com.mrikso.anitube.app.databinding.ActivitySplashBinding;
+import com.mrikso.anitube.app.network.AddCookiesInterceptor;
 import com.mrikso.anitube.app.network.ApiClient;
+import com.mrikso.anitube.app.network.UserAgentInterceptor;
 import com.mrikso.anitube.app.ui.main.MainActivity;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 public class SplashActivity extends AppCompatActivity {
 
-    private final Object mutex = new Object();
-    private boolean mHasLoaded;
+    private static final String TAG = "SplashActivity";
     ActivitySplashBinding binding;
+    private boolean isProceeded = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,82 +44,128 @@ public class SplashActivity extends AppCompatActivity {
 
         splashScreen.setKeepOnScreenCondition(() -> true);
 
-        /* Use a WebView to bypass cloudflare challenge (Retrieve cookie) */
-        // any api url is fine :|
-
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
-
         setContentView(binding.getRoot());
-        WebView webView = binding.webView;
-        // new WebView(this);
 
-        // uncomment this part to simulate no-cookie state, for debugging
-        CookieManager.getInstance().removeAllCookies(null);
-        CookieManager.getInstance().flush();
+        // Sync saved cookies to CookieManager
+        syncCookiesToManager();
 
-        WebSettings webSettings = webView.getSettings();
-        //  webSettings.setBuiltInZoomControls(true);
-        // webSettings.setDisplayZoomControls(false);
+        // Check site status (detect 403 / cf_clearance)
+        checkSiteStatus();
+    }
 
-        // webView.getSettings().setUserAgentString(ApiClient.MOBILE_USER_AGENT);
-
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setUseWideViewPort(true);
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setLoadWithOverviewMode(true);
-		
-        if (BuildConfig.DEBUG) webView.setWebContentsDebuggingEnabled(true);
-
-        webView.loadUrl(ApiClient.BASE_URL);
-
-        // saveCookie();
-        // Intent refreshCookieIntent = new Intent(SplashActivity.this, MainActivity.class);
-        // startActivity(refreshCookieIntent);
-        // finish();
-
-        webView.setWebViewClient(new WebViewClient() {
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                saveCookie();
+    private void syncCookiesToManager() {
+        try {
+            CookieManager cookieManager = CookieManager.getInstance();
+            cookieManager.setAcceptCookie(true);
+            Set<String> savedCookies = PreferencesHelper.getInstance().getCooikes();
+            if (savedCookies != null) {
+                for (String cookie : savedCookies) {
+                    cookieManager.setCookie(ApiClient.BASE_URL, cookie);
+                }
+                cookieManager.flush();
             }
-        });
-    }
-
-    private void saveCookie() {
-        Handler handler = new Handler();
-		
-        handler.postDelayed(
-                () -> {
-                    checkCookie();
-                },
-                5 * 1000); // 2 seconds
-    }
-
-    private void checkCookie() {
-        // handle Cloudflare challenge
-        String cookies = CookieManager.getInstance().getCookie(ApiClient.BASE_URL);
-        // Log.d("SplashActivitiy", "url: " + url);
-        Log.d("SplashActivitiy", "Got cookie: " + cookies);
-
-        if (cookies == null || !cookies.contains("cf_clearance=")) {
-            Log.e("SplashActivitiy", "Not found required cookie: cf_clearance, I think API call won't work");
-            //  closeActivity();
-            saveCookie();
-        } else {
-            String[] parts = cookies.split(";");
-            PreferencesHelper.getInstance().saveCookies(Arrays.stream(parts).collect(Collectors.toSet()));
-
-            Intent refreshCookieIntent = new Intent(SplashActivity.this, MainActivity.class);
-            startActivity(refreshCookieIntent);
-            finish();
+        } catch (Exception e) {
+            Log.e(TAG, "Error syncing cookies", e);
         }
     }
 
-    private void closeActivity() {
-        Toast.makeText(getApplicationContext(), "Failed to bypass human checking, use manual mode", Toast.LENGTH_LONG)
-                .show();
+    private void checkSiteStatus() {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                OkHttpClient client = new OkHttpClient.Builder()
+                        .addInterceptor(new UserAgentInterceptor(ApiClient.DESKTOP_USER_AGENT))
+                        .addInterceptor(new AddCookiesInterceptor())
+                        .followRedirects(true)
+                        .build();
+
+                Request request = new Request.Builder()
+                        .url(ApiClient.BASE_URL)
+                        .build();
+
+                try (Response response = client.newCall(request).execute()) {
+                    int code = response.code();
+                    Log.d(TAG, "Site response code: " + code);
+
+                    if (code == 200) {
+                        Log.d(TAG, "Site returned 200. Proceeding to MainActivity.");
+                        runOnUiThread(this::proceedToMain);
+                        return;
+                    }
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error checking site status", e);
+            }
+
+            // If 403, error, or missing cf_clearance, load WebView to pass captcha / Cloudflare challenge
+            runOnUiThread(this::initWebView);
+        });
+        executor.shutdown();
+    }
+
+    private void initWebView() {
+        if (isProceeded)
+            return;
+
+        WebView webView = binding.webView;
+        WebSettings webSettings = webView.getSettings();
+        webSettings.setUserAgentString(ApiClient.DESKTOP_USER_AGENT);
+        webSettings.setDomStorageEnabled(true);
+        webSettings.setUseWideViewPort(true);
+        webSettings.setJavaScriptEnabled(true);
+        webSettings.setLoadWithOverviewMode(true);
+
+        if (BuildConfig.DEBUG) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                checkCookieAndProceed();
+            }
+        });
+
+        webView.loadUrl(ApiClient.BASE_URL);
+    }
+
+    private void checkCookieAndRefetch() {
+        new Handler(Looper.getMainLooper()).postDelayed(this::checkCookieAndProceed, 3 * 1000);
+    }
+
+    private void checkCookieAndProceed() {
+        if (isProceeded)
+            return;
+
+        String cookies = CookieManager.getInstance().getCookie(ApiClient.BASE_URL);
+        Log.d(TAG, "Got cookies from WebView: " + cookies);
+
+        if (cookies == null || !cookies.contains("cf_clearance=")) {
+            Log.e(TAG, "Not found required cookie: cf_clearance, waiting for user to solve captcha...");
+            checkCookieAndRefetch();
+        } else {
+            isProceeded = true;
+            String[] parts = cookies.split(";");
+            Set<String> cookiesSet = new HashSet<>();
+            for (String part : parts) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty()) {
+                    cookiesSet.add(trimmed);
+                }
+            }
+            PreferencesHelper.getInstance().saveOrUpdateCookies(cookiesSet);
+            proceedToMain();
+        }
+    }
+
+    private void proceedToMain() {
+        if (isProceeded)
+            return;
+        isProceeded = true;
+        Intent refreshCookieIntent = new Intent(SplashActivity.this, MainActivity.class);
+        startActivity(refreshCookieIntent);
         finish();
     }
 }

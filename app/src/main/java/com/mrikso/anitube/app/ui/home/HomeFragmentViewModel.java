@@ -20,7 +20,6 @@ import com.mrikso.anitube.app.model.UserModel;
 import com.mrikso.anitube.app.parser.HomePageParser;
 import com.mrikso.anitube.app.repository.AnitubeRepository;
 import com.mrikso.anitube.app.repository.UserProfileRepository;
-import com.mrikso.anitube.app.utils.CookieSaver;
 import com.mrikso.anitube.app.utils.InternetConnection;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
@@ -92,7 +91,6 @@ public class HomeFragmentViewModel extends ViewModel {
             loadSate.setValue(LoadState.NO_NETWORK);
             return;
         }
-        CookieSaver.fetchAndSaveCookies(App.getApplication(), null);
         fetchBadgeCount();
         Disposable disposable = repository
                 .getHome()
