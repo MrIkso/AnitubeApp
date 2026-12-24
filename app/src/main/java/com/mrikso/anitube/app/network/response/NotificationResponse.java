@@ -21,7 +21,7 @@ public class NotificationResponse {
     private String error;
 
     @SerializedName("removed")
-    private List<Object> removed;
+    private List<RemovedItem> removed;
 
     @SerializedName("team")
     private String team;
@@ -58,7 +58,7 @@ public class NotificationResponse {
         return error;
     }
 
-    public List<Object> getRemoved() {
+    public List<RemovedItem> getRemoved() {
         return removed;
     }
 

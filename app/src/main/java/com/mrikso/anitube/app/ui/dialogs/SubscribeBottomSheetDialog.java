@@ -16,6 +16,7 @@ import com.mrikso.anitube.app.adapters.SubscribeTeamsAdapter;
 import com.mrikso.anitube.app.databinding.DialogSubscribeAdvancedBinding;
 import com.mrikso.anitube.app.model.subscription.SubscribeTeamModel;
 import com.mrikso.anitube.app.model.subscription.TeamSegment;
+import com.mrikso.anitube.app.network.response.RemovedItem;
 import com.mrikso.anitube.app.ui.detail.DetailsAnimeFragmentViewModel;
 import com.mrikso.anitube.app.ui.dialogs.base.RoundedBottomSheetDialogFragment;
 import com.mrikso.anitube.app.utils.ViewUtils;
@@ -111,39 +112,95 @@ public class SubscribeBottomSheetDialog extends RoundedBottomSheetDialogFragment
     }
 
     private void updateGlobalSelection(String val) {
+        binding.chipGroupQuick.clearCheck();
+        binding.chipGroupGlobalAdvanced.clearCheck();
+
         if ("none".equals(val)) {
             binding.chipSubNone.setChecked(true);
         } else if ("all".equals(val)) {
             binding.chipSubAll.setChecked(true);
         } else if ("sub".equals(val)) {
             binding.chipSubSub.setChecked(true);
-            binding.layoutAdvancedContainer.setVisibility(View.VISIBLE);
-            binding.btnToggleAdvanced.setIconResource(R.drawable.ic_up);
         } else if ("ozv".equals(val)) {
             binding.chipSubOzv.setChecked(true);
-            binding.layoutAdvancedContainer.setVisibility(View.VISIBLE);
-            binding.btnToggleAdvanced.setIconResource(R.drawable.ic_up);
         }
     }
 
     private void setGlobalSubscription(String value) {
+        String prevValue = activeSubscriptionValue;
+        activeSubscriptionValue = value;
+        updateGlobalSelection(value);
+        updateTeamsSelectionForGlobalValue(value);
+
         disposables.add(viewModel.setAnimeTeamSubscription(animeId, "*", value)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(response -> {
-                    if (response != null && !Strings.isNullOrEmpty(response.getStatus())) {
-                        boolean isSub = !value.equals("none");
+                    if (response != null && (response.getStatus() != null || response.isStatus())) {
+                        handleRemovedTeams(response.getRemoved());
+                        boolean isSub = !"none".equals(value);
                         if (listener != null) {
                             listener.onSubscribeChanged(isSub);
                         }
-                        dismiss();
                         ViewUtils.showSnackbar(requireActivity(), isSub ? R.string.subscribed_success : R.string.unsubscribed_success);
                     } else {
+                        activeSubscriptionValue = prevValue;
+                        updateGlobalSelection(prevValue);
                         ViewUtils.showSnackbar(requireActivity(), R.string.oh_something_went_wrong);
                     }
                 }, throwable -> {
+                    activeSubscriptionValue = prevValue;
+                    updateGlobalSelection(prevValue);
                     ViewUtils.showSnackbar(requireActivity(), R.string.oh_something_went_wrong);
                 }));
+    }
+
+    private void handleRemovedTeams(List<RemovedItem> removedList) {
+        if (removedList == null || removedList.isEmpty()) {
+            return;
+        }
+        List<SubscribeTeamModel> currentList = teamsAdapter.getCurrentList();
+        if (currentList.isEmpty()) {
+            return;
+        }
+
+        List<SubscribeTeamModel> updatedList = new ArrayList<>();
+        for (SubscribeTeamModel model : currentList) {
+            boolean isRemoved = removedList.stream()
+                    .anyMatch(v -> v.getTeam() != null && v.getTeam().equals(model.getTeamName()));
+
+            if (isRemoved) {
+                List<TeamSegment> updatedSegments = new ArrayList<>();
+                for (TeamSegment segment : model.getSegments()) {
+                    boolean isActive = "none".equals(segment.getValue());
+                    updatedSegments.add(new TeamSegment(segment.getValue(), segment.getLabel(), isActive));
+                }
+                updatedList.add(new SubscribeTeamModel(model.getTeamName(), updatedSegments));
+            } else {
+                updatedList.add(model);
+            }
+        }
+        teamsAdapter.submitList(updatedList);
+    }
+
+    private void updateTeamsSelectionForGlobalValue(String globalValue) {
+        List<SubscribeTeamModel> currentList = teamsAdapter.getCurrentList();
+        if (currentList.isEmpty()) {
+            return;
+        }
+
+        String targetTeamValue = "all".equals(globalValue) ? "all" : "none";
+
+        List<SubscribeTeamModel> updatedList = new ArrayList<>();
+        for (SubscribeTeamModel model : currentList) {
+            List<TeamSegment> updatedSegments = new ArrayList<>();
+            for (TeamSegment segment : model.getSegments()) {
+                boolean isActive = segment.getValue() != null && segment.getValue().equals(targetTeamValue);
+                updatedSegments.add(new TeamSegment(segment.getValue(), segment.getLabel(), isActive));
+            }
+            updatedList.add(new SubscribeTeamModel(model.getTeamName(), updatedSegments));
+        }
+        teamsAdapter.submitList(updatedList);
     }
 
     private void loadSubscribeOptions() {
@@ -170,6 +227,8 @@ public class SubscribeBottomSheetDialog extends RoundedBottomSheetDialogFragment
         Elements rows = doc.select(".subscribe-team-row");
 
         List<SubscribeTeamModel> teamModels = new ArrayList<>();
+        boolean hasActiveTeamSub = false;
+
         for (Element row : rows) {
             Element nameElem = row.selectFirst(".subscribe-team-name");
             if (nameElem == null)
@@ -182,31 +241,77 @@ public class SubscribeBottomSheetDialog extends RoundedBottomSheetDialogFragment
                 String val = btn.attr("data-value");
                 String label = btn.text();
                 boolean isActive = btn.hasClass("active");
+                if (isActive && !"none".equals(val)) {
+                    hasActiveTeamSub = true;
+                }
                 segments.add(new TeamSegment(val, label, isActive));
             }
             teamModels.add(new SubscribeTeamModel(teamName, segments));
         }
 
         teamsAdapter.submitList(teamModels);
+
+        if (hasActiveTeamSub) {
+            activeSubscriptionValue = "custom";
+            //binding.chipGroupQuick.clearCheck();
+            //binding.chipGroupGlobalAdvanced.clearCheck();
+        } else if ("none".equals(activeSubscriptionValue) || "all".equals(activeSubscriptionValue)
+                || "sub".equals(activeSubscriptionValue) || "ozv".equals(activeSubscriptionValue)) {
+            updateGlobalSelection(activeSubscriptionValue);
+        }
     }
 
     private void setTeamSubscription(String team, String value) {
+        String prevValue = activeSubscriptionValue;
+
+        if (!"none".equals(value)) {
+            //  binding.chipGroupQuick.clearCheck();
+            // binding.chipGroupGlobalAdvanced.clearCheck();
+            activeSubscriptionValue = "custom";
+        } else {
+            boolean stillAnyTeamActive = false;
+            for (SubscribeTeamModel model : teamsAdapter.getCurrentList()) {
+                if (model.getTeamName() != null && model.getTeamName().equals(team)) {
+                    continue;
+                }
+                for (TeamSegment segment : model.getSegments()) {
+                    if (segment.isActive() && !"none".equals(segment.getValue())) {
+                        stillAnyTeamActive = true;
+                        break;
+                    }
+                }
+                if (stillAnyTeamActive)
+                    break;
+            }
+
+            if (!stillAnyTeamActive) {
+                activeSubscriptionValue = "none";
+                updateGlobalSelection("none");
+            } else {
+                //binding.chipGroupQuick.clearCheck();
+                //binding.chipGroupGlobalAdvanced.clearCheck();
+                activeSubscriptionValue = "custom";
+            }
+        }
+
         disposables.add(viewModel.setAnimeTeamSubscription(animeId, team, value)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(response -> {
-                    if (response != null && !Strings.isNullOrEmpty(response.getStatus())) {
-                        ViewUtils.showSnackbar(requireActivity(), "Збережено для " + team);
+                    if (response != null && (response.getStatus() != null || response.isStatus())) {
+                        handleRemovedTeams(response.getRemoved());
                         if (listener != null) {
                             listener.onSubscribeChanged(true);
                         }
-                        if (isAdvancedLoaded) {
-                            loadSubscribeOptions();
-                        }
+                        ViewUtils.showSnackbar(requireActivity(), "Збережено для " + team);
                     } else {
+                        activeSubscriptionValue = prevValue;
+                        updateGlobalSelection(prevValue);
                         ViewUtils.showSnackbar(requireActivity(), R.string.oh_something_went_wrong);
                     }
                 }, throwable -> {
+                    activeSubscriptionValue = prevValue;
+                    updateGlobalSelection(prevValue);
                     ViewUtils.showSnackbar(requireActivity(), R.string.oh_something_went_wrong);
                 }));
     }

@@ -76,6 +76,11 @@ public class SubscribeTeamsAdapter extends ListAdapter<SubscribeTeamModel, Subsc
                         c.setChecked(false);
                     }
                     chip.setChecked(true);
+
+                    for (TeamSegment s : model.getSegments()) {
+                        s.setActive(s.getValue() != null && s.getValue().equals(segment.getValue()));
+                    }
+
                     if (listener != null) {
                         listener.onSegmentSelected(model.getTeamName(), segment.getValue());
                     }

@@ -132,6 +132,7 @@
                     android:layout_marginTop="4dp"
                     android:nestedScrollingEnabled="false"
                     tools:itemCount="3"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                     tools:listitem="@layout/item_subscribe_team_row" />
             </LinearLayout>
         </LinearLayout>
