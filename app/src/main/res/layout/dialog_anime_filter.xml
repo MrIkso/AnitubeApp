@@ -497,7 +497,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
         android:elevation="8dp"
         android:orientation="horizontal"
         android:padding="16dp"

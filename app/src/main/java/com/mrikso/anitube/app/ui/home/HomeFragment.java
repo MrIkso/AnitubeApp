@@ -232,6 +232,9 @@ public class HomeFragment extends Fragment
             case ActionMode.ACTION_MODE_RANDOM_ANIME:
                 openDetailsFragment(ApiClient.RANDOM_ANIME_URl);
                 break;
+            case ActionMode.ACTION_MODE_LAST_24H_ANIME:
+                openLast24hFragment();
+                break;
         }
     }
 
@@ -347,6 +350,11 @@ public class HomeFragment extends Fragment
         HomeFragmentDirections.ActionNavHomeToNavSimpleList action =
                 HomeFragmentDirections.actionNavHomeToNavSimpleList(isCallendar);
         Navigation.findNavController(requireView()).navigate(action);
+    }
+
+    private void openLast24hFragment() {
+        Navigation.findNavController(requireView())
+                .navigate(HomeFragmentDirections.actionNavHomeToNavLast24hAnime());
     }
 
     private void openNotificationsFragment() {

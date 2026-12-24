@@ -4,6 +4,7 @@ import com.mrikso.anitube.app.model.ChangeStatusResponse;
 import com.mrikso.anitube.app.model.CommentsResponse;
 import com.mrikso.anitube.app.model.OrgNameResponse;
 import com.mrikso.anitube.app.network.response.NotificationResponse;
+import com.mrikso.anitube.app.network.response.TodayAnimesResponse;
 
 import org.jsoup.nodes.Document;
 
@@ -54,6 +55,10 @@ public interface AnitubeApiService {
     @GET("/engine/ajax/get_orgname.php")
     @Headers("X-Requested-With: XMLHttpRequest")
     Single<OrgNameResponse> getOrgName(@Header("referer") String referer, @Query("id") int animeId);
+
+    @GET("/engine/ajax/controller.php?mod=today_animes")
+    @Headers("X-Requested-With: XMLHttpRequest")
+    Single<TodayAnimesResponse> getTodayAnimes();
 
     @POST("/")
     @FormUrlEncoded

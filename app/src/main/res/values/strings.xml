@@ -105,6 +105,7 @@
     <string name="home_best_anime">Найкраще аніме cезону</string>
     <string name="home_new_collections">Нові колекції</string>
     <string name="random_anime">Випадкове аніме</string>
+    <string name="last_24h_anime">Аніме за 24 години</string>
 
     <string name="settings">Налаштування</string>
     <string name="theme_cat_title">Тема</string>

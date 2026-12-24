@@ -32,6 +32,9 @@
         <action
             android:id="@+id/action_nav_home_to_nav_notifications"
             app:destination="@id/nav_notifications" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_last_24h_anime"
+            app:destination="@id/nav_last_24h_anime" />
     </fragment>
 
     <fragment
@@ -52,6 +55,9 @@
         <action
             android:id="@+id/action_nav_home_to_nav_notifications"
             app:destination="@id/nav_notifications" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_last_24h_anime"
+            app:destination="@id/nav_last_24h_anime" />
     </fragment>
 
     <fragment
@@ -239,6 +245,9 @@
         <action
             android:id="@+id/action_nav_home_to_nav_notifications"
             app:destination="@id/nav_notifications" />
+        <action
+            android:id="@+id/action_nav_home_to_nav_last_24h_anime"
+            app:destination="@id/nav_last_24h_anime" />
     </fragment>
 
     <fragment
@@ -347,6 +356,16 @@
         tools:layout="@layout/fragment_my_subscriptions">
         <action
             android:id="@+id/action_nav_notifications_to_nav_details_anime_info"
+            app:destination="@id/nav_details_anime_info" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_last_24h_anime"
+        android:name="com.mrikso.anitube.app.ui.home.Last24hAnimeFragment"
+        android:label="last_24h_anime"
+        tools:layout="@layout/fragment_search_result">
+        <action
+            android:id="@+id/action_nav_last_24h_anime_to_nav_details_anime_info"
             app:destination="@id/nav_details_anime_info" />
     </fragment>
 

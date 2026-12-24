@@ -8,6 +8,7 @@ import com.mrikso.anitube.app.model.OrgNameResponse;
 import com.mrikso.anitube.app.network.AnitubeApiService;
 import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.network.response.NotificationResponse;
+import com.mrikso.anitube.app.network.response.TodayAnimesResponse;
 import com.mrikso.anitube.app.utils.ParserUtils;
 
 import org.jsoup.Jsoup;
@@ -33,6 +34,10 @@ public class AnitubeRepository {
 
     public Single<Document> getHome() {
         return anitubeApi.getHomePage();
+    }
+
+    public Single<TodayAnimesResponse> getTodayAnimes() {
+        return anitubeApi.getTodayAnimes();
     }
 
     public Single<Document> getPage(String url) {

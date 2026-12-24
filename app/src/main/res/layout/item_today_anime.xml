@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_view"
+        style="?attr/materialCardViewFilledStyle"
+        android:layout_width="100dp"
+        android:layout_height="140dp"
+        android:layout_margin="4dp"
+        app:cardCornerRadius="8dp"
+        app:cardElevation="0dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/poster"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/CardViewShapeableImageView" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progress_indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:indeterminate="true"
+                app:indicatorSize="32dp"
+                app:trackThickness="16dp" />
+
+        </RelativeLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical">
+
+        <!-- Top Row: Title Banner -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:fontFamily="@font/roboto_medium"
+                android:textSize="14sp"
+                tools:text="Чорна конюшина (2 сезон)" />
+
+        </RelativeLayout>
+
+        <!-- Dseria / Release details -->
+        <TextView
+            android:id="@+id/dseria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/roboto_regular"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="13sp"
+            tools:text="Додано 12 СУБ 12 ОЗВ (Рідний Голос) / 6 СУБ 6 ОЗВ..." />
+
+        <!-- Bottom badges: Episode, Type & Time as Non-clickable Chips -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/episode"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:checkable="false"
+                android:clickable="false"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                app:chipBackgroundColor="#708090"
+                app:chipMinHeight="24dp"
+                tools:text="12 з 13" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/type"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:checkable="false"
+                android:clickable="false"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                app:chipBackgroundColor="#8C58EC"
+                app:chipMinHeight="24dp"
+                tools:text="D+S" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/time_badge"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="false"
+                android:clickable="false"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                app:chipBackgroundColor="#5DA5E3"
+                app:chipMinHeight="24dp"
+                tools:text="17:15" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

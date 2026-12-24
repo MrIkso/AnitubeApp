@@ -1,5 +1,6 @@
 package com.mrikso.anitube.app.model;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.StringRes;
 
 import com.google.common.base.Objects;
@@ -10,12 +11,13 @@ public class ActionModel {
     @StringRes
     private final int name;
 
-    private final String bgUrl;
+    @ColorInt
+    private final int colorBg;
 
-    public ActionModel(int type, @StringRes int name, String bgUrl) {
+    public ActionModel(int type, @StringRes int name, @ColorInt int colorBg) {
         this.type = type;
         this.name = name;
-        this.bgUrl = bgUrl;
+        this.colorBg = colorBg;
     }
 
     public int getType() {
@@ -27,8 +29,9 @@ public class ActionModel {
         return this.name;
     }
 
-    public String getBgUrl() {
-        return this.bgUrl;
+    @ColorInt
+    public int getColorBg() {
+        return this.colorBg;
     }
 
     @Override
@@ -36,11 +39,11 @@ public class ActionModel {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ActionModel that = (ActionModel) o;
-        return type == that.type && name == that.name && Objects.equal(bgUrl, that.bgUrl);
+        return type == that.type && name == that.name && Objects.equal(colorBg, that.colorBg);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(type, name, bgUrl);
+        return Objects.hashCode(type, name, colorBg);
     }
 }

@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.mrikso.anitube.app.comparator.ActionDiffCallback;
 import com.mrikso.anitube.app.databinding.ItemHomeActionBinding;
 import com.mrikso.anitube.app.model.ActionModel;
-import com.mrikso.anitube.app.utils.ViewUtils;
 
 public class ActionListAdapter extends ListAdapter<ActionModel, ActionListAdapter.ViewHolder> {
 
@@ -36,7 +35,7 @@ public class ActionListAdapter extends ListAdapter<ActionModel, ActionListAdapte
     }
 
     protected class ViewHolder extends RecyclerView.ViewHolder {
-        private ItemHomeActionBinding binding;
+        private final ItemHomeActionBinding binding;
 
         public ViewHolder(@NonNull ItemHomeActionBinding binding) {
             super(binding.getRoot());
@@ -45,7 +44,7 @@ public class ActionListAdapter extends ListAdapter<ActionModel, ActionListAdapte
 
         public void bind(ActionModel model) {
             binding.actionName.setText(model.getName());
-            ViewUtils.loadImage(binding.actionBg,model.getBgUrl());
+            binding.actionBg.setBackgroundColor(model.getColorBg());
 
             if (listener != null) {
                 binding.getRoot().setOnClickListener(v -> listener.onItemSelected(model.getType()));

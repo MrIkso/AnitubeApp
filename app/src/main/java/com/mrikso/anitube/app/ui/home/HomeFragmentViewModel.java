@@ -16,7 +16,7 @@ import com.mrikso.anitube.app.model.InteresingModel;
 import com.mrikso.anitube.app.model.LoadState;
 import com.mrikso.anitube.app.model.SimpleModel;
 import com.mrikso.anitube.app.model.UserModel;
-import com.mrikso.anitube.app.network.ApiClient;
+
 import com.mrikso.anitube.app.parser.HomePageParser;
 import com.mrikso.anitube.app.repository.AnitubeRepository;
 import com.mrikso.anitube.app.repository.UserProfileRepository;
@@ -37,6 +37,7 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.disposables.Disposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
+
 @HiltViewModel
 public class HomeFragmentViewModel extends ViewModel {
     private final String TAG = "HomeFragmentViewModel";
@@ -98,7 +99,6 @@ public class HomeFragmentViewModel extends ViewModel {
                 .subscribeOn(Schedulers.io())
                 .doOnSubscribe(disposable1 -> {
                     loadSate.setValue(LoadState.LOADING);
-                    // Log.d(TAG, "start loading");
                 })
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
@@ -107,7 +107,6 @@ public class HomeFragmentViewModel extends ViewModel {
                         }),
                         throwable -> {
                             Log.d(TAG, throwable.toString());
-                            //	isDataLoading.setValue(false);
                             loadSate.setValue(LoadState.ERROR);
                         });
 
@@ -117,11 +116,13 @@ public class HomeFragmentViewModel extends ViewModel {
     private void createActionList() {
         List<ActionModel> actionListModel = new ArrayList<>();
         actionListModel.add(new ActionModel(
-                ActionMode.ACTION_MODE_YEARS, R.string.release_calendar, ApiClient.ANIME_CALLENDAR_URL));
+                ActionMode.ACTION_MODE_YEARS, R.string.release_calendar, App.getApplication().getColor(R.color.material_deep_orange)));
         actionListModel.add(
-                new ActionModel(ActionMode.ACTION_MODE_GENRES, R.string.release_genres, ApiClient.ANIME_GENRES_URL));
+                new ActionModel(ActionMode.ACTION_MODE_GENRES, R.string.release_genres, App.getApplication().getColor(R.color.material_light_blue)));
         actionListModel.add(new ActionModel(
-                ActionMode.ACTION_MODE_RANDOM_ANIME, R.string.random_anime, ApiClient.ANIME_RANDOM_BG_URL));
+                ActionMode.ACTION_MODE_RANDOM_ANIME, R.string.random_anime, App.getApplication().getColor(R.color.material_purple)));
+        actionListModel.add(new ActionModel(
+                ActionMode.ACTION_MODE_LAST_24H_ANIME, R.string.last_24h_anime, App.getApplication().getColor(R.color.material_pink)));
 
         this.actionList.postValue(actionListModel);
     }
@@ -136,7 +137,6 @@ public class HomeFragmentViewModel extends ViewModel {
         genresList.postValue(homePageParser.getGenresList());
         yearsList.postValue(homePageParser.getCalendarList());
 
-        // userData.postValue(homePageParser.getUser());
         loadSate.postValue(homePageParser.getLoadState());
 
         if (PreferencesHelper.getInstance().isLogin()) {
