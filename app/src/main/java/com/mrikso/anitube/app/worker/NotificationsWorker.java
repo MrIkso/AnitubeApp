@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
@@ -27,6 +28,7 @@ import com.mrikso.anitube.app.network.response.NotificationResponse;
 import com.mrikso.anitube.app.parser.NotificationsParser;
 import com.mrikso.anitube.app.repository.AnitubeRepository;
 import com.mrikso.anitube.app.ui.main.MainActivity;
+import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
 import java.util.ArrayList;
@@ -165,7 +167,17 @@ public class NotificationsWorker extends Worker {
 
         Intent intent = new Intent(context, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        intent.putExtra("open_notifications", true);
+        String animeUrl = model.getAnimeUrl();
+        if (!Strings.isNullOrEmpty(animeUrl)) {
+            String normalizedUrl = ParserUtils.normalizeUrl(animeUrl);
+            if (ParserUtils.isAnimeLink(normalizedUrl)) {
+                intent.setData(Uri.parse(normalizedUrl));
+            } else {
+                intent.putExtra("open_notifications", true);
+            }
+        } else {
+            intent.putExtra("open_notifications", true);
+        }
 
         int requestCode = (int) parseId(model.getId());
         PendingIntent pi = PendingIntent.getActivity(
