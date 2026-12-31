@@ -36,10 +36,10 @@ public class NotificationsParser {
 
             boolean isRead = item.selectFirst(".ntf-btn--read") == null;
 
-            Element titleElem = item.selectFirst(".ntf-title, .title, strong, b");
-            Element messageElem = item.selectFirst(".ntf-text, .text, .content, p, span.ntf-msg");
-            Element dateElem = item.selectFirst(".ntf-date, .date, time, .time, small");
-            Element linkElem = item.selectFirst("a[href]");
+            Element titleElem = item.selectFirst(".ntf-title a, .ntf-title");
+            Element messageElem = item.selectFirst(".ntf-text");
+            Element dateElem = item.selectFirst(".ntf-time");
+            Element linkElem = item.selectFirst(".ntf-title a, a[href]");
             Element imgElem = item.selectFirst("img");
 
             String title = titleElem != null ? titleElem.text().trim() : "";
