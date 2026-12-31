@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -20,6 +21,7 @@ import com.google.android.material.navigation.NavigationBarView;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.ActivityMainBinding;
 import com.mrikso.anitube.app.utils.ParserUtils;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
 import com.mrikso.anitube.app.worker.NotificationsWorker;
@@ -44,6 +46,8 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         // set content view to binding's root
         setContentView(binding.getRoot());
+        TvFocusUtils.install(this);
+        TvFocusUtils.focusSelectedNavigationItem(binding.bttomNav);
 
         initViewModel();
         initObservers();
@@ -102,6 +106,13 @@ public class MainActivity extends AppCompatActivity {
                 });
 
         requestNotificationPermissionIfNeeded();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        boolean handled = super.dispatchKeyEvent(event);
+        TvFocusUtils.onHardwareKeyEvent(this, event);
+        return handled;
     }
 
     private void navigateToRoot(int itemId) {

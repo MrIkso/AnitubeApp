@@ -92,6 +92,7 @@
     <string name="action_copy_url">Копіювати посилання</string>
     <string name="action_set_unwatch_status">Не переглянуто</string>
     <string name="action_set_watch_status">Переглянуто</string>
+    <string name="action_download">Завантажити</string>
     <string name="action_open_in_browser">Відкрити в браузері</string>
     <string name="dialog_confirm_title">Підтвердьте дію</string>
     <string name="dialog_confirm_logout">Ви дійсно хочете вийти з аккаунту?</string>

@@ -34,6 +34,7 @@ import com.mrikso.anitube.app.utils.AutoScrollHelper;
 import com.mrikso.anitube.app.utils.DotsIndicatorDecoration;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -201,7 +202,6 @@ public class HomeFragment extends Fragment
 
     private void initListeners() {
         binding.loadStateLayout.repeat.setOnClickListener(v -> viewModel.reloadHome());
-        binding.layoutToolbar.searchBtn.setOnClickListener(v -> openSearchFragment());
         binding.layoutToolbar.searchCardView.setOnClickListener(v -> openSearchFragment());
         binding.layoutToolbar.profileAvatar.setOnClickListener(v -> openProfileFragment());
         binding.newCollectionLayout.viewAllCollection.setOnClickListener(
@@ -244,6 +244,7 @@ public class HomeFragment extends Fragment
                     binding.homeContent.setVisibility(View.GONE);
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.VISIBLE);
+                    TvFocusUtils.focusFirst(binding.loadStateLayout.errorLayout);
                     break;
                 case LOADING:
                     binding.homeContent.setVisibility(View.GONE);
@@ -254,12 +255,14 @@ public class HomeFragment extends Fragment
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.GONE);
                     binding.homeContent.setVisibility(View.VISIBLE);
+                    TvFocusUtils.focusFirst(binding.homeContent);
                     break;
                 case NO_NETWORK:
                     binding.homeContent.setVisibility(View.GONE);
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.VISIBLE);
                     binding.loadStateLayout.errorMessage.setText(R.string.error_load);
+                    TvFocusUtils.focusFirst(binding.loadStateLayout.errorLayout);
                     break;
             }
         });

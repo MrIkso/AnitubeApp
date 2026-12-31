@@ -109,7 +109,6 @@ public class CollectionsFragment extends Fragment {
             binding.swipeRefreshLayout.setRefreshing(false);
         });
 
-        binding.layoutToolbar.searchBtn.setOnClickListener(v -> openSearchFragment());
         binding.layoutToolbar.searchCardView.setOnClickListener(v -> openSearchFragment());
         binding.layoutToolbar.profileAvatar.setOnClickListener(v -> openProfileFragment());
     }

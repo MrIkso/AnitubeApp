@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-	<item
+    <item
+        android:id="@+id/action_download"
+        android:icon="@drawable/ic_download_for_offline"
+        android:title="@string/action_download" />
+
+    <item
 		android:id="@+id/action_share"
 		android:icon="@drawable/ic_share"
 		android:title="@string/action_share" />

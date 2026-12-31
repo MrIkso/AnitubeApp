@@ -82,6 +82,11 @@ public class EpisodesAdapter extends ListAdapter<EpisodeModel, EpisodesAdapter.V
             } else {
                 binding.summary.setVisibility(View.GONE);
             }
+            // The download icon stays touch-clickable but is not a D-pad focus target; the whole
+            // episode row must be focused first so OK starts playback. Remote users can download
+            // from the row's long-press menu.
+            binding.download.setFocusable(false);
+            binding.download.setTag(R.id.tv_focus_skip, Boolean.TRUE);
             if (listener != null) {
                 binding.getRoot()
                         .setOnClickListener(v -> listener.onEpisodeItemSelected(position, episode.getEpisodeUrl()));

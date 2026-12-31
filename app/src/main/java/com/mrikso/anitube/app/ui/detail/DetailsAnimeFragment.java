@@ -56,6 +56,7 @@ import com.mrikso.anitube.app.utils.IntentUtils;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 import com.mrikso.anitube.app.utils.StringUtils;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewExtKt;
 import com.mrikso.anitube.app.utils.ViewUtils;
 
@@ -328,6 +329,9 @@ public class DetailsAnimeFragment extends Fragment
         if (Strings.isNullOrEmpty(animeDetails.getSimilarAnimeUrl())) {
             binding.layoutSimilar.viewAllSimilar.setVisibility(View.INVISIBLE);
         }
+
+        // On TV start on the primary action instead of keeping focus on the back button.
+        TvFocusUtils.requestFocus(binding.fabWatch);
     }
 
     private void loadPosterImage(String posterUrl) {

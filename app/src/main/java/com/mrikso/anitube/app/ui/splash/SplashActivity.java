@@ -37,6 +37,11 @@ public class SplashActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
 
+        // The splash window must never show a focus highlight on top of the startup screen.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            getWindow().getDecorView().setDefaultFocusHighlightEnabled(false);
+        }
+
         splashScreen.setKeepOnScreenCondition(() -> true);
 
         binding = ActivitySplashBinding.inflate(getLayoutInflater());

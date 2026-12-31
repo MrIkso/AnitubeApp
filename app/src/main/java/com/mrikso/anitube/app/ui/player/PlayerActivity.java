@@ -71,6 +71,7 @@ import com.mrikso.anitube.app.ui.dialogs.UnsupportedVideoSourceDialog;
 import com.mrikso.anitube.app.utils.DialogUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 import com.mrikso.anitube.app.utils.ReadableTime;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.anitube.app.view.CustomAutoCompleteTextView;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
@@ -192,6 +193,7 @@ public class PlayerActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, backCallback);
         loadSettings();
         setView();
+        TvFocusUtils.install(this, true);
         initViewModel();
 
         setupViews();
@@ -303,6 +305,10 @@ public class PlayerActivity extends AppCompatActivity {
         playerView.setControllerHideOnTouch(true);
         playerView.setControllerAutoShow(true);
         playerView.setUseController(true);
+        if (TvFocusUtils.isTv(this)) {
+            // On TV the controller stays visible while the user navigates it and is hidden with Back.
+            playerView.setControllerShowTimeoutMs(0);
+        }
         // playerView.setUseArtwork(true);
         //playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER);
         /// playerView.setControllerShowTimeoutMs(-1);
@@ -351,9 +357,19 @@ public class PlayerActivity extends AppCompatActivity {
 
             if (visibility != View.VISIBLE) {
                 exoQuality.dismissDropDown();
+                if (TvFocusUtils.isFocusNavigationActive(getWindow().getDecorView())) {
+                    View focused = playerView.findFocus();
+                    if (focused != null) {
+                        focused.clearFocus();
+                    }
+                }
             } else {
                 if (!isLock) {
-                    exoPlay.requestFocus();
+                    if (TvFocusUtils.isFocusNavigationActive(getWindow().getDecorView())) {
+                        TvFocusUtils.requestFocus(exoPlay);
+                    } else {
+                        exoPlay.requestFocus();
+                    }
                 }
             }
         });
@@ -423,6 +439,9 @@ public class PlayerActivity extends AppCompatActivity {
             exoTopControllers.setVisibility(View.VISIBLE);
             exoMiddleControllers.setVisibility(View.VISIBLE);
             exoBottomControllers.setVisibility(View.VISIBLE);
+            if (TvFocusUtils.isFocusNavigationActive(getWindow().getDecorView())) {
+                TvFocusUtils.requestFocus(exoPlay);
+            }
         }
 
         playerView.setLocked(lock);
@@ -468,15 +487,24 @@ public class PlayerActivity extends AppCompatActivity {
     private void setupQuality() {
         if (episodeLinks.getLinksQuality() != null
                 && !episodeLinks.getLinksQuality().isEmpty()) {
-            exoQuality.setOnClickListener(v -> {
-                exoQuality.showDropDown();
-            });
-
             updateQualityArray();
             exoQuality.setOnItemClickListener((parent, view, position, id) ->
                     selectQuality((String) parent.getAdapter().getItem(position)));
-            // The drop-down cannot be navigated with a D-pad, so show a dialog instead.
-            exoQualityTil.setOnClickListener(v -> showQualityDialog());
+
+            if (TvFocusUtils.isTv(this)) {
+                // The drop-down cannot be navigated with a D-pad, so show a dialog only on TV.
+                exoQualityTil.setOnClickListener(v -> showQualityDialog());
+                // Keep the focus on the TextInputLayout so OK opens the dialog with D-pad.
+                exoQuality.setClickable(false);
+                exoQuality.setFocusable(false);
+                exoQuality.setFocusableInTouchMode(false);
+            } else {
+                // Touch devices keep the original drop-down selector.
+                exoQualityTil.setOnClickListener(null);
+                exoQualityTil.setClickable(false);
+                exoQualityTil.setFocusable(false);
+                exoQuality.setOnClickListener(v -> exoQuality.showDropDown());
+            }
         } else {
             exoQualityTil.setVisibility(View.GONE);
         }
@@ -1045,6 +1073,15 @@ public class PlayerActivity extends AppCompatActivity {
         public void handleOnBackPressed() {
             if (isLock) return;
 
+            if (TvFocusUtils.isTv(PlayerActivity.this)) {
+                if (playerView.isControllerFullyVisible()) {
+                    playerView.hideController();
+                } else {
+                    finish();
+                }
+                return;
+            }
+
             long now = SystemClock.elapsedRealtime();
             if (now - lastBackPressTime < BACK_EXIT_INTERVAL_MS) {
                 finish();
@@ -1102,14 +1139,116 @@ public class PlayerActivity extends AppCompatActivity {
                 && focused.getId() != androidx.media3.ui.R.id.exo_progress;
     }
 
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent event) {
-        int keyCode = event.getKeyCode();
-        int action = event.getAction();
-        boolean isOkKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+    private boolean isOkKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_DPAD_CENTER
                 || keyCode == KeyEvent.KEYCODE_ENTER
                 || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
                 || keyCode == KeyEvent.KEYCODE_BUTTON_A;
+    }
+
+    private boolean isMediaControlKey(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_STOP:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+            case KeyEvent.KEYCODE_CHANNEL_UP:
+            case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void togglePlayback() {
+        if (exoPlayer == null) {
+            return;
+        }
+        if (exoPlayer.isPlaying()) {
+            pauseVideo();
+        } else {
+            playVideo();
+        }
+    }
+
+    private void seekBy(long deltaMs) {
+        if (exoPlayer == null) {
+            return;
+        }
+        long position = Math.max(0, exoPlayer.getCurrentPosition());
+        long target = position + deltaMs;
+        if (deltaMs < 0) {
+            target = Math.max(0, target);
+        } else {
+            long duration = exoPlayer.getDuration();
+            if (duration > 0 && duration != C.TIME_UNSET) {
+                target = Math.min(duration, target);
+            }
+        }
+        exoPlayer.seekTo(target);
+    }
+
+    private void handleMediaControlKey(int keyCode, int repeatCount) {
+        if (exoPlayer == null) {
+            return;
+        }
+        long seekStep = doubleTapSeek > 0 ? doubleTapSeek * 1000L : 10000L;
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                if (repeatCount == 0) {
+                    togglePlayback();
+                }
+                break;
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+                if (!exoPlayer.isPlaying()) {
+                    playVideo();
+                }
+                break;
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_STOP:
+                if (exoPlayer.isPlaying()) {
+                    pauseVideo();
+                }
+                break;
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+            case KeyEvent.KEYCODE_CHANNEL_UP:
+                if (repeatCount == 0 && listRepo.getList() != null) {
+                    playNextEpisode();
+                }
+                break;
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+            case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                if (repeatCount == 0 && listRepo.getList() != null) {
+                    playPrevEpisode();
+                }
+                break;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+                seekBy(seekStep);
+                break;
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+                seekBy(-seekStep);
+                break;
+            default:
+                break;
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        boolean handled = handleKeyEvent(event);
+        TvFocusUtils.onHardwareKeyEvent(this, event);
+        return handled;
+    }
+
+    private boolean handleKeyEvent(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        int action = event.getAction();
+        boolean isOkKey = isOkKey(keyCode);
+        boolean isTv = TvFocusUtils.isTv(this);
 
         if (isLock) {
             // Without a touchscreen OK is the only way to unlock the player.
@@ -1121,28 +1260,67 @@ public class PlayerActivity extends AppCompatActivity {
             return true;
         }
 
-        if (action == KeyEvent.ACTION_DOWN) {
+        if (isTv && isMediaControlKey(keyCode)) {
+            if (action == KeyEvent.ACTION_DOWN) {
+                handleMediaControlKey(keyCode, event.getRepeatCount());
+            }
+            return true;
+        }
+
+        if (isTv) {
+            boolean controllerVisible = playerView.isControllerFullyVisible();
+            long seekStep = doubleTapSeek > 0 ? doubleTapSeek * 1000L : 10000L;
+
+            if (!controllerVisible
+                    && (isOkKey
+                    || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                    || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                    || keyCode == KeyEvent.KEYCODE_DPAD_UP
+                    || keyCode == KeyEvent.KEYCODE_DPAD_DOWN)) {
+                if (action == KeyEvent.ACTION_DOWN) {
+                    if (isOkKey) {
+                        if (event.getRepeatCount() == 0) {
+                            togglePlayback();
+                        }
+                    } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                        seekBy(-seekStep);
+                    } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                        seekBy(seekStep);
+                    } else if (event.getRepeatCount() == 0) {
+                        playerView.showController();
+                    }
+                }
+                return true;
+            }
+
+            if (action == KeyEvent.ACTION_DOWN && isOkKey && !isControllerButtonFocused()) {
+                if (event.getRepeatCount() == 0) {
+                    togglePlayback();
+                }
+                if (controllerVisible) {
+                    TvFocusUtils.requestFocus(exoPlay);
+                }
+                return true;
+            }
+        } else if (action == KeyEvent.ACTION_DOWN) {
+            // Touch devices keep their previous hardware-key behaviour.
             // A focused button handles OK itself, otherwise OK toggles playback.
             if (isOkKey && !isControllerButtonFocused()) {
-                if (event.getRepeatCount() == 0) {
-                    if (exoPlayer.isPlaying()) {
-                        pauseVideo();
-                    } else {
-                        playVideo();
-                    }
+                if (event.getRepeatCount() == 0 && exoPlayer != null) {
+                    togglePlayback();
                     playerView.showController();
                 }
                 return true;
             }
 
-            if (!playerView.isControllerFullyVisible()) {
+            if (exoPlayer != null && !playerView.isControllerFullyVisible()) {
                 long seekStep = doubleTapSeek > 0 ? doubleTapSeek * 1000L : 10000L;
                 if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-                    exoPlayer.seekTo(Math.max(0, exoPlayer.getCurrentPosition() - seekStep));
+                    seekBy(-seekStep);
                     playerView.showController();
                     return true;
                 } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    exoPlayer.seekTo(Math.min(exoPlayer.getDuration(), exoPlayer.getCurrentPosition() + seekStep));
+                    seekBy(seekStep);
                     playerView.showController();
                     return true;
                 } else if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {

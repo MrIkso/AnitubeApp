@@ -38,6 +38,7 @@ import com.mrikso.anitube.app.utils.DialogUtils;
 import com.mrikso.anitube.app.utils.IntentUtils;
 import com.mrikso.anitube.app.utils.ListUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.anitube.app.view.TreeViewGroup;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
@@ -116,6 +117,7 @@ public class WatchAnimeFragment extends Fragment
                     binding.nestedScrollView.setVisibility(View.GONE);
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.VISIBLE);
+                    TvFocusUtils.focusFirst(binding.loadStateLayout.errorLayout);
                     break;
                 case LOADING:
                     binding.nestedScrollView.setVisibility(View.GONE);
@@ -126,12 +128,14 @@ public class WatchAnimeFragment extends Fragment
                     binding.nestedScrollView.setVisibility(View.VISIBLE);
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.GONE);
+                    TvFocusUtils.focusFirst(binding.nestedScrollView);
                     break;
                 case NO_NETWORK:
                     binding.nestedScrollView.setVisibility(View.GONE);
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.VISIBLE);
                     binding.loadStateLayout.errorMessage.setText(R.string.message_error_no_internet);
+                    TvFocusUtils.focusFirst(binding.loadStateLayout.errorLayout);
                     break;
             }
         });
@@ -146,6 +150,7 @@ public class WatchAnimeFragment extends Fragment
                 binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                 binding.loadStateLayout.errorLayout.setVisibility(View.VISIBLE);
                 binding.loadStateLayout.errorMessage.setText(result);
+                TvFocusUtils.focusFirst(binding.loadStateLayout.errorLayout);
             }
         });
 
@@ -167,6 +172,7 @@ public class WatchAnimeFragment extends Fragment
 
     private void showTreeData(final TreeItem<PlayerModel> root) {
         binding.treeView.setRoot(root);
+        TvFocusUtils.focusFirst(binding.nestedScrollView);
     }
 
     private Chip createChip(String name, ViewGroup group, View.OnClickListener listener) {
@@ -227,6 +233,8 @@ public class WatchAnimeFragment extends Fragment
             sharedViewModel.addOrUpdateWatchedEpisode(currentEpisode, true, animeModel);
         } else if (resId == R.id.action_set_unwatch_status) {
             sharedViewModel.addOrUpdateWatchedEpisode(currentEpisode, false, animeModel);
+        } else if (resId == R.id.action_download) {
+            loadVideos(url, true);
         }
     }
 

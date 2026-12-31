@@ -62,7 +62,8 @@
         android:layout_height="40dp"
         android:background="@drawable/transparent_circle_background"
         android:clickable="true"
-        android:focusable="true">
+        android:contentDescription="@string/action_download"
+        android:focusable="false">
 
         <ImageView
             android:layout_width="20dp"

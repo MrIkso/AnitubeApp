@@ -100,7 +100,6 @@ public class AnimeListFragment extends Fragment {
             binding.swipeRefreshLayout.setRefreshing(false);
         });
 
-        binding.layoutAnimeListToolbar.searchBtn.setOnClickListener(v -> openSearchFragment());
         binding.layoutAnimeListToolbar.searchCardView.setOnClickListener(v -> openSearchFragment());
         binding.layoutAnimeListToolbar.profileAvatar.setOnClickListener(v -> openProfileFragment());
         binding.layoutAnimeListToolbar.filterBtn.setOnClickListener(v -> {

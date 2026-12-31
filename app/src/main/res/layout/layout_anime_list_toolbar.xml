@@ -29,22 +29,20 @@
 
             <ImageView
                 android:id="@+id/search_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="fill_parent"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:minWidth="48dp"
-                android:paddingStart="8dp"
-                android:scaleType="center"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:paddingStart="12dp"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_search" />
 
             <TextView
                 android:id="@+id/search_tv"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="48dp"
-                android:layout_marginEnd="48dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="16dp"
+                android:gravity="center"
                 android:text="@string/search_for_anime"
                 android:textSize="16sp" />
 

@@ -47,6 +47,10 @@ public class AutoScrollHelper {
         RecyclerView.Adapter<?> adapter = recyclerView.getAdapter();
         if (adapter == null || adapter.getItemCount() <= 1)
             return;
+        // Never move the carousel under the user's D-pad focus.
+        if (recyclerView.hasFocus()) {
+            return;
+        }
 
         LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
         if (layoutManager != null) {
@@ -76,6 +80,9 @@ public class AutoScrollHelper {
 
     public void startAutoScroll() {
         stopAutoScroll();
+        if (TvFocusUtils.isTv(recyclerView.getContext())) {
+            return;
+        }
         handler.postDelayed(runnable, interval);
     }
 

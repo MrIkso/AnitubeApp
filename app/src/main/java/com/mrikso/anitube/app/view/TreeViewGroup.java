@@ -12,17 +12,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import androidx.annotation.ColorInt;
-import androidx.core.content.ContextCompat;
 import androidx.core.util.Pair;
 
-import com.google.android.material.R;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.color.MaterialColors;
 import com.mrikso.anitube.app.databinding.ItemChipGroupBinding;
 import com.mrikso.anitube.app.parser.video.model.PlayerModel;
 import com.mrikso.anitube.app.utils.ListUtils;
-import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.treeview.TreeItem;
 
 import java.util.ArrayList;
@@ -135,11 +132,9 @@ public class TreeViewGroup extends LinearLayout {
         chipGroup.setSelectionRequired(true);
         chipGroup.setId(View.generateViewId());
 
-        int depth = parentItem.getDepth();
-        int bgColor = ViewUtils.getMaterialColorAt(getContext(), depth);
-
+        int checkedChipId = View.NO_ID;
         for (TreeItem<PlayerModel> currentItem : parentItem.getChildren()) {
-            Chip chip = createChip(currentItem.getValue().getName(), bgColor, v -> {
+            Chip chip = createChip(currentItem.getValue().getName(), v -> {
                 for (TreeItem<PlayerModel> sibling : parentItem.getChildren()) {
                     sibling.setSelected(false);
                 }
@@ -156,21 +151,57 @@ public class TreeViewGroup extends LinearLayout {
                 }
             });
 
+            if (currentItem.isSelected()) {
+                checkedChipId = chip.getId();
+            }
             chip.setChecked(currentItem.isSelected());
             chipGroup.addView(chip);
+        }
+        if (checkedChipId != View.NO_ID) {
+            // Ensure the ChipGroup marks the selected chip as checked (and shows the done icon).
+            chipGroup.check(checkedChipId);
         }
 
         return chipGroup;
     }
 
-    private Chip createChip(String name, @ColorInt int color, OnClickListener listener) {
-        Chip chip = new Chip(getContext(), null, R.style.Widget_Material3_Chip_Filter_Elevated);
+    private Chip createChip(String name, OnClickListener listener) {
+        Chip chip = (Chip) inflater.inflate(
+                com.mrikso.anitube.app.R.layout.item_filter_chip, null, false);
         chip.setText(name);
-        chip.setTextColor(ContextCompat.getColorStateList(getContext(), com.mrikso.anitube.app.R.color.text_200));
         chip.setClickable(true);
         chip.setCheckable(true);
+        chip.setFocusable(true);
         chip.setOnClickListener(listener);
-        chip.setChipBackgroundColor(ColorStateList.valueOf(color));
+
+        Context context = getContext();
+        int unselectedBg = MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0);
+        int unselectedText = MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0);
+        int unselectedStroke = MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOutlineVariant, 0);
+        int selectedBg = MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorPrimaryContainer, 0);
+        int selectedText = MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOnPrimaryContainer, 0);
+        int selectedStroke = MaterialColors.getColor(
+                context, androidx.appcompat.R.attr.colorPrimary, 0);
+
+        int[][] states = new int[][]{
+                new int[]{android.R.attr.state_checked},
+                new int[]{}
+        };
+        chip.setTextColor(new ColorStateList(
+                states, new int[]{selectedText, unselectedText}));
+        chip.setChipBackgroundColor(new ColorStateList(
+                states, new int[]{selectedBg, unselectedBg}));
+        chip.setChipStrokeColor(new ColorStateList(
+                states, new int[]{selectedStroke, unselectedStroke}));
+        chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+        chip.setCheckedIconResource(com.mrikso.anitube.app.R.drawable.ic_done);
+        chip.setCheckedIconVisible(true);
+        chip.setCheckedIconTint(ColorStateList.valueOf(selectedText));
         chip.setId(View.generateViewId());
         chip.setTag(System.currentTimeMillis());
         return chip;
@@ -180,6 +211,9 @@ public class TreeViewGroup extends LinearLayout {
         if (item == null || item.getChildren().isEmpty())
             return;
 
+        for (TreeItem<PlayerModel> sibling : item.getChildren()) {
+            sibling.setSelected(false);
+        }
         TreeItem<PlayerModel> firstChild = item.getChildren().get(0);
         firstChild.setSelected(true);
 
@@ -217,22 +251,33 @@ public class TreeViewGroup extends LinearLayout {
     private void renderRestoredTree(TreeItem<PlayerModel> parent) {
         if (parent == null || parent.getChildren().isEmpty()) return;
 
+        TreeItem<PlayerModel> selectedChild = null;
+        for (TreeItem<PlayerModel> child : parent.getChildren()) {
+            if (child.isSelected()) {
+                selectedChild = child;
+                break;
+            }
+        }
+        if (selectedChild == null) {
+            // Select the first available option automatically so the first chip is active and its
+            // episodes are shown without requiring an extra click.
+            selectedChild = parent.getChildren().get(0);
+            selectedChild.setSelected(true);
+        }
+        if (selectedChild.isExpandable()) {
+            selectedChild.setExpanded(true);
+        }
+
         String key = (parent.getParent() == null) ? "root" : parent.getValue().getId();
 
         ChipGroup group = createChipGroup(parent);
         chipGroups.put(key, new Pair<>(parent.getDepth(), group.getId()));
         addView(group);
 
-        for (TreeItem<PlayerModel> child : parent.getChildren()) {
-            if (child.isSelected()) {
-                if (child.isExpandable()) {
-                    renderRestoredTree(child);
-                } else {
-                    if (restoreListener != null)
-                        restoreListener.onRestored(child);
-                }
-                break;
-            }
+        if (selectedChild.isExpandable()) {
+            renderRestoredTree(selectedChild);
+        } else if (restoreListener != null) {
+            restoreListener.onRestored(selectedChild);
         }
     }
 

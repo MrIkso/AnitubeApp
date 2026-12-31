@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#208F4A4D" /> <!-- 12% opacity of primary color -->
-            <stroke android:width="2dp" android:color="@color/md_theme_primary" />
-            <corners android:radius="8dp" />
-        </shape>
-    </item>
+    <!-- Focus is drawn uniformly by TvFocusUtils (double light/dark outline); keep the
+         background transparent so list rows match the rest of the focused elements. -->
     <item android:drawable="@android:color/transparent" />
 </selector>
