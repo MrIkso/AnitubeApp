@@ -79,6 +79,7 @@ import com.mrikso.player.utils.BrightnessControl;
 import com.mrikso.player.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -466,27 +467,47 @@ public class PlayerActivity extends AppCompatActivity {
             });
 
             updateQualityArray();
-            exoQuality.setOnItemClickListener((parent, view, position, id) -> {
-                currentQuality = (String) parent.getAdapter().getItem(position);
-                String qualityItem = episodeLinks.getLinksQuality().get(currentQuality);
-                if (Strings.isNullOrEmpty(qualityItem)) return;
-                currentPosition = Math.max(0, exoPlayer.getCurrentPosition());
-
-                MediaSource mediaSource = mediaSourceHelper.getMediaSource(qualityItem, true);
-                exoPlayer.setMediaSource(mediaSource);
-
-                TrackSelectionParameters currentParameters = exoPlayer.getTrackSelectionParameters();
-                // Build the resulting parameters.
-                TrackSelectionParameters newParameters =
-                        currentParameters.buildUpon().setMaxVideoBitrate(10000).build();
-                // Set the new parameters.
-                exoPlayer.setTrackSelectionParameters(newParameters);
-
-                exoPlayer.seekTo(currentPosition);
-            });
+            exoQuality.setOnItemClickListener((parent, view, position, id) ->
+                    selectQuality((String) parent.getAdapter().getItem(position)));
+            // The drop-down cannot be navigated with a D-pad, so show a dialog instead.
+            exoQualityTil.setOnClickListener(v -> showQualityDialog());
         } else {
             exoQualityTil.setVisibility(View.GONE);
         }
+    }
+
+    private void showQualityDialog() {
+        String[] qualities = episodeLinks.getLinksQuality().keySet().toArray(new String[0]);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.video_quality)
+                .setSingleChoiceItems(
+                        qualities,
+                        Arrays.asList(qualities).indexOf(currentQuality),
+                        (dialog, which) -> {
+                            exoQuality.setText(qualities[which]);
+                            selectQuality(qualities[which]);
+                            dialog.dismiss();
+                        })
+                .show();
+    }
+
+    private void selectQuality(String quality) {
+        currentQuality = quality;
+        String qualityItem = episodeLinks.getLinksQuality().get(currentQuality);
+        if (Strings.isNullOrEmpty(qualityItem)) return;
+        currentPosition = Math.max(0, exoPlayer.getCurrentPosition());
+
+        MediaSource mediaSource = mediaSourceHelper.getMediaSource(qualityItem, true);
+        exoPlayer.setMediaSource(mediaSource);
+
+        TrackSelectionParameters currentParameters = exoPlayer.getTrackSelectionParameters();
+        // Build the resulting parameters.
+        TrackSelectionParameters newParameters =
+                currentParameters.buildUpon().setMaxVideoBitrate(10000).build();
+        // Set the new parameters.
+        exoPlayer.setTrackSelectionParameters(newParameters);
+
+        exoPlayer.seekTo(currentPosition);
     }
 
     private void releasePlayer() {
@@ -1058,23 +1079,43 @@ public class PlayerActivity extends AppCompatActivity {
 
     // Activity input
 
+    private boolean isControllerButtonFocused() {
+        View focused = playerView.findFocus();
+        return playerView.isControllerFullyVisible()
+                && focused != null
+                && focused != playerView
+                && focused.getId() != androidx.media3.ui.R.id.exo_progress;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (isLock) return true;
-
         int keyCode = event.getKeyCode();
         int action = event.getAction();
+        boolean isOkKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+                || keyCode == KeyEvent.KEYCODE_ENTER
+                || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                || keyCode == KeyEvent.KEYCODE_BUTTON_A;
+
+        if (isLock) {
+            // Without a touchscreen OK is the only way to unlock the player.
+            if (isOkKey && action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                isLock = false;
+                lockScreen(false);
+                playerView.showController();
+            }
+            return true;
+        }
 
         if (action == KeyEvent.ACTION_DOWN) {
-            if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
-                if (!playerView.isControllerFullyVisible()) {
-                    playerView.showController();
-                } else {
+            // A focused button handles OK itself, otherwise OK toggles playback.
+            if (isOkKey && !isControllerButtonFocused()) {
+                if (event.getRepeatCount() == 0) {
                     if (exoPlayer.isPlaying()) {
                         pauseVideo();
                     } else {
                         playVideo();
                     }
+                    playerView.showController();
                 }
                 return true;
             }
