@@ -112,6 +112,8 @@ public class PlayerActivity extends AppCompatActivity {
     public static final int PLAYBACK_ACTION_PREV = 4;
 
     private static final long BACK_EXIT_INTERVAL_MS = 2000L;
+    private static final long SEEK_FEEDBACK_TIMEOUT_MS = 900L;
+    private static final long SEEK_FEEDBACK_ACCUMULATE_MS = 1000L;
 
     private static final String EMPTY_STRING_VALUE = "~";
     private static final int EMPTY_EPISODE_NUMBER_VALUE = 0;
@@ -145,6 +147,18 @@ public class PlayerActivity extends AppCompatActivity {
     private LinearLayout exoTopControllers;
     private LinearLayout exoMiddleControllers;
     private LinearLayout exoBottomControllers;
+
+    // Seek feedback overlay
+    private View seekFeedback;
+    private TextView seekFeedbackDelta;
+    private TextView seekFeedbackPosition;
+    private long seekFeedbackTotalDelta;
+    private long seekFeedbackLastTime;
+    private final Runnable hideSeekFeedbackRunnable = () -> {
+        if (seekFeedback != null) {
+            seekFeedback.setVisibility(View.GONE);
+        }
+    };
 
     private TrackSelectionParameters trackSelectionParameters;
     private ExoMediaSourceHelper mediaSourceHelper;
@@ -255,6 +269,10 @@ public class PlayerActivity extends AppCompatActivity {
         exoScreen = findViewById(R.id.exo_screen);
 
         youTubeOverlay = findViewById(R.id.youtube_overlay);
+
+        seekFeedback = findViewById(R.id.seek_feedback);
+        seekFeedbackDelta = findViewById(R.id.seek_feedback_delta);
+        seekFeedbackPosition = findViewById(R.id.seek_feedback_position);
 
         youTubeOverlay.performListener(new YouTubeOverlay.PerformListener() {
             @Override
@@ -660,7 +678,7 @@ public class PlayerActivity extends AppCompatActivity {
             enterPiP();
         });
         exoSkip.setOnClickListener(v -> {
-            exoPlayer.seekTo(exoPlayer.getCurrentPosition() + fastSeek * 1000L);
+            seekBy(fastSeek * 1000L);
         });
     }
 
@@ -1190,6 +1208,42 @@ public class PlayerActivity extends AppCompatActivity {
             }
         }
         exoPlayer.seekTo(target);
+        showSeekFeedback(deltaMs, target);
+    }
+
+    private void showSeekFeedback(long deltaMs, long targetPosition) {
+        if (seekFeedback == null) {
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (now - seekFeedbackLastTime <= SEEK_FEEDBACK_ACCUMULATE_MS) {
+            seekFeedbackTotalDelta += deltaMs;
+        } else {
+            seekFeedbackTotalDelta = deltaMs;
+        }
+        if (seekFeedbackTotalDelta == 0) {
+            seekFeedbackTotalDelta = deltaMs;
+        }
+        seekFeedbackLastTime = now;
+
+        long absDelta = Math.max(1000L, Math.abs(seekFeedbackTotalDelta));
+        int textRes = seekFeedbackTotalDelta >= 0
+                ? R.string.seek_feedback_forward
+                : R.string.seek_feedback_backward;
+        seekFeedbackDelta.setText(getString(textRes, ReadableTime.generateTime(absDelta)));
+
+        String positionText = ReadableTime.generateTime(targetPosition);
+        long duration = exoPlayer != null ? exoPlayer.getDuration() : C.TIME_UNSET;
+        if (duration > 0 && duration != C.TIME_UNSET) {
+            positionText = positionText + " / " + ReadableTime.generateTime(duration);
+        }
+        seekFeedbackPosition.setText(positionText);
+
+        seekFeedback.animate().cancel();
+        seekFeedback.setAlpha(1f);
+        seekFeedback.setVisibility(View.VISIBLE);
+        seekFeedback.removeCallbacks(hideSeekFeedbackRunnable);
+        seekFeedback.postDelayed(hideSeekFeedbackRunnable, SEEK_FEEDBACK_TIMEOUT_MS);
     }
 
     private void handleMediaControlKey(int keyCode, int repeatCount) {
@@ -1346,6 +1400,9 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (seekFeedback != null) {
+            seekFeedback.removeCallbacks(hideSeekFeedbackRunnable);
+        }
         unregisterPipReceiver();
         releasePlayer();
         binding = null;

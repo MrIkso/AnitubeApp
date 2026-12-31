@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,6 +33,7 @@ import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 import com.mrikso.anitube.app.utils.PreferenceKeys;
 import com.mrikso.anitube.app.utils.PreferenceUtils;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -79,6 +81,9 @@ public class SearchFragment extends Fragment
         AppCompatAutoCompleteTextView searchEdit = getAppCompatAutoCompleteTextView();
 
         searchEdit.setOnEditorActionListener((v, actionId, event) -> {
+            if (TvFocusUtils.isTv(requireContext())) {
+                return handleTvEditorAction(searchEdit, actionId, event);
+            }
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 performSearch(searchEdit.getText().toString(), true);
                 return true;
@@ -89,6 +94,28 @@ public class SearchFragment extends Fragment
         binding.clear.setOnClickListener(v -> searchEdit.setText(""));
 
         handlePagingState();
+    }
+
+    private boolean handleTvEditorAction(
+
+            AppCompatAutoCompleteTextView searchEdit, int actionId, @Nullable KeyEvent event) {
+        if (event != null && isEnterKeyEvent(event)) {
+            return true;
+        }
+        if (actionId == EditorInfo.IME_ACTION_SEARCH
+                || actionId == EditorInfo.IME_ACTION_DONE
+                || actionId == EditorInfo.IME_ACTION_GO) {
+            performSearch(searchEdit.getText().toString(), true);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean isEnterKeyEvent(@NonNull KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        return keyCode == KeyEvent.KEYCODE_ENTER
+                || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                || keyCode == KeyEvent.KEYCODE_DPAD_CENTER;
     }
 
     @SuppressLint("RestrictedApi")

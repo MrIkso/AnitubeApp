@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name_title" translatable="false">Anitube App</string>
     <string name="nav_home">Головна</string>
-    <string name="nav_anime_list">Список аніме</string>
+    <string name="nav_anime_list">Все аніме</string>
     <string name="nav_library">Бібліотека</string>
     <string name="nav_profile">Профіль</string>
     <string name="nav_search">Пошук</string>
@@ -191,6 +191,8 @@
     <string name="pause">Пауза</string>
     <string name="resume">Відновити</string>
     <string name="fast_seek">Швидка перемотка</string>
+    <string name="seek_feedback_forward">+%1$s</string>
+    <string name="seek_feedback_backward">−%1$s</string>
     <string name="hikka_login_succes">Ви успішно авторизувались в hikka.io!</string>
     <string name="hikka_login">Увійти на hikka.io для сихронізації ваших переглядів на сайт</string>
     <string name="hikka_loggined">Вітаємо %s! \nНатисніть щоб вийти</string>
