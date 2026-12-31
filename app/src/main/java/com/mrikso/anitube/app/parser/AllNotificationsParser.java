@@ -1,5 +1,6 @@
 package com.mrikso.anitube.app.parser;
 
+import com.google.common.base.Strings;
 import com.mrikso.anitube.app.model.NotificationModel;
 
 import org.jsoup.nodes.Document;
@@ -38,16 +39,21 @@ public class AllNotificationsParser {
 
             boolean isRead = !item.hasClass("unread");
 
-            Element titleElem = item.selectFirst(".ntf-title a, .ntf-title, a");
+            Element titleElem = item.selectFirst(".ntf-title a, .ntf-title");
             Element textElem = item.selectFirst(".ntf-text");
             Element timeElem = item.selectFirst(".ntf-time");
             Element imgElem = item.selectFirst("img");
+            Element linkElem = item.selectFirst(".ntf-title a, a[href]");
 
             String title = titleElem != null ? titleElem.text().trim() : "";
             String message = textElem != null ? textElem.text().trim() : item.text().trim();
             String date = timeElem != null ? timeElem.text().trim() : "";
-            String targetUrl = titleElem != null ? titleElem.attr("href") : "";
+            String targetUrl = linkElem != null ? linkElem.attr("href") : "";
             String avatarUrl = imgElem != null ? imgElem.attr("src") : "";
+
+            if (Strings.isNullOrEmpty(title) && linkElem != null) {
+                title = linkElem.text().trim();
+            }
 
             if (!title.isEmpty() || !message.isEmpty()) {
                 list.add(new NotificationModel(id, title, message, date, targetUrl, avatarUrl, isRead));
