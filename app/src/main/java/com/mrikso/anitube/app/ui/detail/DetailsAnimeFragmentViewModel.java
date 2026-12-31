@@ -239,6 +239,9 @@ public class DetailsAnimeFragmentViewModel extends ViewModel {
                 parser.getDetailsModel(document).subscribeOn(Schedulers.io()).subscribe(v -> {
                     detailsModel.postValue(v);
                     loadSate.postValue(LoadState.DONE);
+                }, throwable -> {
+                    Log.e(TAG, "failed to parse anime page", throwable);
+                    loadSate.postValue(LoadState.ERROR);
                 }));
     }
 
@@ -246,8 +249,8 @@ public class DetailsAnimeFragmentViewModel extends ViewModel {
         compositeDisposable.add(parser.getMobileDetailsModel(response)
                 .subscribeOn(Schedulers.io())
                 .subscribe(v -> {
+                    // The main page sets the load state, this one is only an addition to it.
                     mobileDetailsModelMutableLiveData.postValue(v);
-                    loadSate.postValue(LoadState.DONE);
                 }, throwable -> {
                     Log.e(TAG, throwable.getMessage(), throwable);
                     // throwable.printStackTrace();
