@@ -236,7 +236,14 @@ public class DetailsAnimeFragment extends Fragment
         animeUrl = animeDetails.getAnimeUrl();
         binding.clContent.setVisibility(View.VISIBLE);
         binding.fabWatch.setVisibility(View.VISIBLE);
-        binding.title.setText(animeDetails.getTitle());
+
+        String animeTitle = animeDetails.getTitle();
+        binding.title.setText(animeTitle);
+        binding.title.setOnLongClickListener(v -> {
+            ClipboardUtils.copyText(animeTitle);
+            ViewUtils.showSnackbar(this, R.string.title_copied);
+            return true;
+        });
 
         if (!PreferencesHelper.getInstance().isLoadAnimeAdditionalInfo()) {
             loadPosterImage(animeDetails.getPosterUrl());
@@ -265,6 +272,7 @@ public class DetailsAnimeFragment extends Fragment
             expandableTextView.setContent(decodedDesc);
             expandableTextView.setOnLongClickListener(v -> {
                 ClipboardUtils.copyText(decodedDesc);
+                ViewUtils.showSnackbar(this, R.string.description_copied);
                 return true;
             });
         }

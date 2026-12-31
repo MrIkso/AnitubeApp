@@ -124,6 +124,7 @@
                             android:maxLines="3"
                             android:textColor="@color/text"
                             android:textSize="20sp"
+                            android:clickable="true"
                             tools:text="БЛІЧ: ТИСЯЧОЛІТНЯ КРИВАВА ВІЙНА" />
                     </LinearLayout>
 
