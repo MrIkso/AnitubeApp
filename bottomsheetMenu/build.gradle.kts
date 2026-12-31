@@ -7,6 +7,9 @@ plugins {
 android {
     namespace = "com.mrikso.bottomsheetmenulib"
     compileSdk = 37
+    defaultConfig {
+        minSdk = 21
+    }
     viewBinding {
         enable = true
     }
