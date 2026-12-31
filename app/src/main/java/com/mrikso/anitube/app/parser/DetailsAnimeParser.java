@@ -336,6 +336,7 @@ public class DetailsAnimeParser {
             }
         }
 
+        // visible if login in site
         Element viewAllElement = element.selectFirst("a.anisim-all");
         if (viewAllElement != null) {
             String similarAllUrl = viewAllElement.attr("href");

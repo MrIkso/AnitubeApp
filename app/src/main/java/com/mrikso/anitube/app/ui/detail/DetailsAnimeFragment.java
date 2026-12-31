@@ -315,6 +315,10 @@ public class DetailsAnimeFragment extends Fragment
                     animeDetails.getAnimeUrl(),
                     animeDetails.isHavePlaylistsAjax());
         });
+
+        if (Strings.isNullOrEmpty(animeDetails.getSimilarAnimeUrl())) {
+            binding.layoutSimilar.viewAllSimilar.setVisibility(View.INVISIBLE);
+        }
     }
 
     private void loadPosterImage(String posterUrl) {
