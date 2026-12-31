@@ -312,24 +312,13 @@ public class PlayerActivity extends AppCompatActivity {
         chapterStarts = new long[0];
         mediaSourceHelper = ExoMediaSourceHelper.getInstance(this);
         BrightnessControl mBrightnessControl = new BrightnessControl(this);
-        // if (mPrefs.brightness >= 0) {
-        // mBrightnessControl.currentBrightnessLevel = mPrefs.brightness;
-        //
-        // mBrightnessControl.setScreenBrightness(mBrightnessControl.levelToBrightness(mBrightnessControl.currentBrightnessLevel));
-        // }
+
         playerView.setBrightnessControl(mBrightnessControl);
         playerView.setRepeatToggleModes(Player.REPEAT_MODE_ONE);
 
         playerView.setControllerHideOnTouch(true);
         playerView.setControllerAutoShow(true);
         playerView.setUseController(true);
-        if (TvFocusUtils.isTv(this)) {
-            // On TV the controller stays visible while the user navigates it and is hidden with Back.
-            playerView.setControllerShowTimeoutMs(0);
-        }
-        // playerView.setUseArtwork(true);
-        //playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER);
-        /// playerView.setControllerShowTimeoutMs(-1);
 
         var doubleTapView = ((DoubleTapPlayerView) playerView);
         if (doubleTapSeek == -1) {
@@ -345,7 +334,7 @@ public class PlayerActivity extends AppCompatActivity {
         playerView.setLocked(isLock);
         var renderersFactory = new NextRenderersFactory(this)
                 .setEnableDecoderFallback(true)
-                .setExtensionRendererMode(NextRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
+                .setExtensionRendererMode(NextRenderersFactory.EXTENSION_RENDERER_MODE_ON);
         // new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
 
         //long INCREMENT_MILLIS = doubleTapSeek * 1000L + 1;
