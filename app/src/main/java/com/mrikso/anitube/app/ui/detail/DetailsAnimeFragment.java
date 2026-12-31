@@ -34,6 +34,7 @@ import com.mrikso.anitube.app.adapters.FranchisesAdapter;
 import com.mrikso.anitube.app.adapters.ScreenshotsAdapter;
 import com.mrikso.anitube.app.databinding.FragmentDetailsAnimeBinding;
 import com.mrikso.anitube.app.databinding.ItemChipBinding;
+import com.mrikso.anitube.app.databinding.ItemDetailsExpandableRowBinding;
 import com.mrikso.anitube.app.databinding.ItemDetailsInfoRowBinding;
 import com.mrikso.anitube.app.downloader.DownloadFile;
 import com.mrikso.anitube.app.interfaces.OnTorrentClickListener;
@@ -532,7 +533,7 @@ public class DetailsAnimeFragment extends Fragment
     private void showVoices(List<SimpleModel> voices) {
         if (voices != null && !voices.isEmpty()) {
             String dubbersString = voices.stream().map(SimpleModel::getText).collect(Collectors.joining(", ")).trim();
-            addTableRow(R.string.dubbers, dubbersString);
+            addExpandableTableRow(R.string.dubbers, dubbersString);
         }
     }
 
@@ -547,7 +548,7 @@ public class DetailsAnimeFragment extends Fragment
                 sb.append(dubbersString);
                 sb.append("\n");
             }
-            addTableRow(R.string.dubbers, sb.toString().trim());
+            addExpandableTableRow(R.string.dubbers, sb.toString().trim());
         }
     }
 
@@ -578,6 +579,22 @@ public class DetailsAnimeFragment extends Fragment
         row.tvValue.setClickable(true);
         row.tvValue.setTextIsSelectable(true);
         row.tvValue.setMovementMethod(LinkMovementMethod.getInstance());
+        table.addView(row.getRoot(), tableRowIndex);
+        tableRowIndex++;
+    }
+
+    private void addExpandableTableRow(@StringRes int title, @Nullable CharSequence value) {
+        TableLayout table = binding.layoutInfo.tableLayout;
+        var row = ItemDetailsExpandableRowBinding.inflate(getLayoutInflater(), table, false);
+        row.tvTitle.setText(title);
+        row.tvValue.setContent(value != null ? value : "");
+        row.tvValue.setOnLongClickListener(v -> {
+            if (value != null) {
+                ClipboardUtils.copyText(value);
+                ViewUtils.showSnackbar(this, R.string.text_copied);
+            }
+            return true;
+        });
         table.addView(row.getRoot(), tableRowIndex);
         tableRowIndex++;
     }

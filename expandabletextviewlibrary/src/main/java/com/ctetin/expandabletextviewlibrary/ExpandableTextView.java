@@ -286,7 +286,7 @@ public class ExpandableTextView extends AppCompatTextView {
         mContext = context;
 
         mPaint = getPaint();
-        mPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+        mPaint.setStyle(Paint.Style.FILL);
 
         //初始化link的图片
         mLinkDrawable.setBounds(0, 0, 30, 30); //必须设置图片大小，否则不显示

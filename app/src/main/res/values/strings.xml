@@ -37,6 +37,7 @@
     <string name="log_copied">Лог скопійовано в буфер обміну</string>
     <string name="title_copied">Назву скопійовано в буфер обміну</string>
     <string name="description_copied">Опис скопійовано в буфер обміну</string>
+    <string name="text_copied">Текст скопійовано в буфер обміну</string>
     <string name="search_for_anime">Пошук аніме</string>
     <string name="search_history">Історія пошуку</string>
     <string name="clear_history">Осчитити історію</string>
