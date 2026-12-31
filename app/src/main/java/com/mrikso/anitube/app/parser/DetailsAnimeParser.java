@@ -47,10 +47,14 @@ public class DetailsAnimeParser {
         // #dle-content > article > div:nth-child(1) > div.story_c
         Element storyPostElement = storyElement.selectFirst("div.story_c_left");
         Element titleElement = storyElement.selectFirst("div.story_c h2");
-
+        Element animeNameElement = storyElement.selectFirst("div.story_c h1.ft-title");
+        String title = null;
+        if (animeNameElement != null) {
+            title = animeNameElement.text().trim();
+        }
         String animeUrl = doc.select("link[rel=canonical]").attr("href");
         String posterUrl = doc.select("meta[property=og:image]").attr("content");
-        String title = titleElement.ownText().replaceAll("^Дивитися\\s+|\\s+онлайн$", "").trim();
+
         int animeId = ParserUtils.getAnimeId(animeUrl);
 
         AnimeDetailsModel animeDetailsModel = new AnimeDetailsModel(animeId, title, posterUrl, animeUrl);
@@ -322,7 +326,7 @@ public class DetailsAnimeParser {
         List<BaseAnimeModel> similarsList = new ArrayList<>(elements.size());
         Set<Integer> addedIds = new HashSet<>();
         addedIds.add(model.getAnimeId());
-        
+
         for (Element similar : elements) {
             String posterUrl = ParserUtils.getImageUrl(similar.selectFirst("div.sl_poster"));
             Element textElement = similar.selectFirst("div.text_content a");
