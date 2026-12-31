@@ -18,15 +18,12 @@ public class AddCookiesInterceptor implements Interceptor {
     public Response intercept(Chain chain) throws IOException {
         Request.Builder builder = chain.request().newBuilder();
 
-        //  if (PreferencesHelper.getInstance().isLogin()) {
-            Set<String> preferences = PreferencesHelper.getInstance().getCooikes();
+        Set<String> preferences = PreferencesHelper.getInstance().getCooikes();
+        if (preferences != null) {
             for (String cookie : preferences) {
                 builder.addHeader("Cookie", cookie);
-                //Log.v("OkHttp", "Adding Header: " + cookie); // This is done so I know which headers are being added;
-                // this
-                // interceptor is used after the normal logging of OkHttp
             }
-        // }
+        }
         return chain.proceed(builder.build());
     }
 }

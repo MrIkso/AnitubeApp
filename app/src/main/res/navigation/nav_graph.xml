@@ -312,6 +312,16 @@
         <argument
             android:name="urlPage"
             app:argType="string" />
+        <argument
+            android:name="isSplash"
+            android:defaultValue="false"
+            app:argType="boolean" />
+
+        <action
+            android:id="@+id/action_webviewFragment_to_mainFragment"
+            app:destination="@id/nav_home"
+            app:popUpTo="@id/nav_webview"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment

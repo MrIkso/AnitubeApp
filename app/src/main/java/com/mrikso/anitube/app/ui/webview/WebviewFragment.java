@@ -2,9 +2,11 @@ package com.mrikso.anitube.app.ui.webview;
 
 import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -14,7 +16,13 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
+import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.FragmentWebviewBinding;
+import com.mrikso.anitube.app.network.ApiClient;
+import com.mrikso.anitube.app.utils.PreferencesHelper;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class WebviewFragment extends Fragment {
     private FragmentWebviewBinding binding;
@@ -52,6 +60,7 @@ public class WebviewFragment extends Fragment {
     private void initViews() {
         webView = binding.webView;
         WebSettings webSettings = webView.getSettings();
+        webSettings.setUserAgentString(ApiClient.DESKTOP_USER_AGENT);
         webSettings.setJavaScriptEnabled(true);
         webSettings.setBuiltInZoomControls(true);
         webSettings.setLoadWithOverviewMode(true);
@@ -69,11 +78,43 @@ public class WebviewFragment extends Fragment {
                 binding.linearIndicator.setVisibility(View.VISIBLE);
             }
 
+            @Override
             public void onPageFinished(WebView view, String url) {
                 binding.linearIndicator.setVisibility(View.GONE);
                 webView.setVisibility(View.VISIBLE);
+                checkCookieAndProceed();
             }
         });
+    }
+
+    private void checkCookieAndProceed() {
+        WebviewFragmentArgs args = WebviewFragmentArgs.fromBundle(getArguments());
+        if (!args.getIsSplash())
+            return;
+        try {
+            CookieManager.getInstance().flush();
+        } catch (Exception e) {
+            Log.e("WebviewFragment", "Error flushing cookies", e);
+        }
+
+        String cookies = CookieManager.getInstance().getCookie(ApiClient.BASE_URL);
+        Log.d("WebviewFragment", "Got cookies: " + cookies);
+
+        if (cookies != null && cookies.contains("cf_clearance=")) {
+            String[] parts = cookies.split(";");
+            Set<String> cookiesSet = new HashSet<>();
+            for (String part : parts) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty()) {
+                    cookiesSet.add(trimmed);
+                }
+            }
+
+            PreferencesHelper.getInstance().saveOrUpdateCookies(cookiesSet);
+
+            Log.d("WebviewFragment", "cf_clearance acquired successfully! Proceeding to main.");
+            navigateToMain();
+        }
     }
 
     @Override
@@ -113,6 +154,11 @@ public class WebviewFragment extends Fragment {
         WebviewFragmentArgs args = WebviewFragmentArgs.fromBundle(getArguments());
         binding.toolbar.setTitle(args.getToolbarName());
         webView.loadUrl(args.getUrlPage());
+    }
+
+    private void navigateToMain() {
+        Navigation.findNavController(requireView())
+                .navigate(R.id.action_webviewFragment_to_mainFragment);
     }
 
 }

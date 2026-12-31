@@ -155,12 +155,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        // NavigationUI.onNavDestinationSelected(selectedItem, navController);
-    }
-
-    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         handleIntent(intent);
@@ -168,6 +162,18 @@ public class MainActivity extends AppCompatActivity {
 
     void handleIntent(Intent intent) {
         if (intent == null) {
+            return;
+        }
+        if (intent.getBooleanExtra("open_webview", false)) {
+
+            Bundle bundle = new Bundle();
+            bundle.putString("urlPage", com.mrikso.anitube.app.network.ApiClient.BASE_URL);
+            bundle.putString("toolbarName", "Перевірка");
+            bundle.putBoolean("isSplash", true);
+
+            if (navController != null) {
+                navController.navigate(R.id.nav_webview, bundle);
+            }
             return;
         }
         if (intent.getBooleanExtra("open_notifications", false)) {
