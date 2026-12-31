@@ -169,6 +169,9 @@ public class TreeViewGroup extends LinearLayout {
         chip.setTextColor(ContextCompat.getColorStateList(getContext(), com.mrikso.anitube.app.R.color.text_200));
         chip.setClickable(true);
         chip.setCheckable(true);
+        // The background is the same for all chips, so mark the chosen one with an icon.
+        chip.setCheckedIconResource(com.mrikso.anitube.app.R.drawable.ic_chip_checked);
+        chip.setCheckedIconVisible(true);
         chip.setOnClickListener(listener);
         chip.setChipBackgroundColor(ColorStateList.valueOf(color));
         chip.setId(View.generateViewId());
@@ -181,6 +184,10 @@ public class TreeViewGroup extends LinearLayout {
             return;
 
         TreeItem<PlayerModel> firstChild = item.getChildren().get(0);
+        // Forget the choice made here earlier, otherwise two items would be selected.
+        for (TreeItem<PlayerModel> child : item.getChildren()) {
+            child.setSelected(false);
+        }
         firstChild.setSelected(true);
 
         showLevel(item, item.getValue().getId(), item.getDepth(), -1);

@@ -21,6 +21,7 @@ import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.ActivityMainBinding;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
+import com.mrikso.anitube.app.view.FocusOutline;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
 import com.mrikso.anitube.app.worker.NotificationsWorker;
 
@@ -44,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         // set content view to binding's root
         setContentView(binding.getRoot());
+        FocusOutline.install(this);
 
         initViewModel();
         initObservers();
