@@ -114,7 +114,12 @@ public class DetailsAnimeParser {
             animeDetailsModel.setLastUpdateTime(updateDate);
         }
 
-        parseRelatedBlock(storyElement.selectFirst("div.box"), animeDetailsModel, animeUrl);
+        Element franchiseElement = doc.selectFirst(".afc-grid");
+        if (franchiseElement == null) {
+            franchiseElement = storyElement.selectFirst("div.box");
+        }
+
+        parseFranchiseBlock(franchiseElement, animeDetailsModel, animeUrl);
 
         animeDetailsModel.setRating(ParserUtils.parseRatingBlock(rootContentElement));
 
@@ -350,11 +355,11 @@ public class DetailsAnimeParser {
         model.setSimilarAnimeList(similarsList);
     }
 
-    private void parseRelatedBlock(Element element, AnimeDetailsModel model, String currentUrl) {
-        Element relatedElement = element.children().last(); //
-        if (relatedElement.html().contains("news fran")) {
-            FranchiseParser fran = new FranchiseParser();
-            List<FranchiseModel> franchises = fran.parseFranchises(currentUrl, relatedElement);
+    private void parseFranchiseBlock(Element element, AnimeDetailsModel model, String currentUrl) {
+        if (element == null) return;
+        FranchiseParser fran = new FranchiseParser();
+        List<FranchiseModel> franchises = fran.parseFranchises(currentUrl, element);
+        if (franchises != null && !franchises.isEmpty()) {
             model.setFranchiseList(franchises);
         }
     }

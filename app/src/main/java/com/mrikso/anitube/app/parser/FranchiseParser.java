@@ -1,44 +1,92 @@
 package com.mrikso.anitube.app.parser;
 
+import com.google.common.base.Strings;
 import com.mrikso.anitube.app.model.FranchiseModel;
 import com.mrikso.anitube.app.utils.ParserUtils;
 
 import org.jsoup.nodes.Element;
-import org.jsoup.nodes.Node;
 import org.jsoup.select.Elements;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class FranchiseParser {
-    private final String RELEASE_YEAR_PATTERN = "Рік випуску аніме:\\s*(\\d{4})";
-    private final String SERIES_PATTERN = "Серій:\\s*(.*)";
 
-    public List<FranchiseModel> parseFranchises(String currentAnime, Element root) {
-        Elements franchisesElements = root.select("a");
-        List<FranchiseModel> franchises = new ArrayList<>(franchisesElements.size());
-        for (Element franchisesElement : franchisesElements) {
-            String animeUrl = franchisesElement.attr("href");
+    public List<FranchiseModel> parseFranchises(String currentAnimeUrl, Element root) {
+        if (root == null) {
+            return new ArrayList<>();
+        }
 
-            Element article = franchisesElement.selectFirst("article");
+        Elements afcItems = root.hasClass("afc-grid") ? root.select(".afc") : root.select(".afc-grid .afc");
+        if (afcItems.isEmpty()) {
+            afcItems = root.select(".afc");
+        }
 
-            String imageUrl = ParserUtils.getImageUrl(article);
-            String animeTitle = article.selectFirst(".news_r_h .link").text().trim();
+        List<FranchiseModel> franchises = new ArrayList<>(afcItems.size());
+        for (Element item : afcItems) {
+            boolean isCurrent = item.hasClass("afc--cur");
 
-            List<Node> content = article.selectFirst(".news_r").childNodes();
+            Element linkElem = item.selectFirst("a.afc-a");
+            String animeUrl = linkElem != null ? linkElem.attr("href") : "";
+            if (isCurrent || Strings.isNullOrEmpty(animeUrl)) {
+                if (isCurrent) {
+                    animeUrl = currentAnimeUrl;
+                }
+            }
 
-            String releaseYear = ParserUtils.getMatcherResult(
-                    RELEASE_YEAR_PATTERN, content.get(2).toString(), 1);
-            String series =
-                    ParserUtils.getMatcherResult(SERIES_PATTERN, content.get(4).toString(), 1);
-            String description = article.selectFirst(".news_r_c").ownText();
+            Element imgElem = item.selectFirst(".afc-poster img");
+            if (imgElem == null) {
+                imgElem = item.selectFirst("img");
+            }
+            String posterUrl = imgElem != null ? ParserUtils.getImageUrl(imgElem) : "";
 
-            boolean isCurrent = animeUrl.contains(currentAnime);
+            Element titleElem = item.selectFirst(".afc-title");
+            String animeTitle = titleElem != null ? titleElem.text().trim() : "";
+            if (Strings.isNullOrEmpty(animeTitle) && imgElem != null) {
+                animeTitle = imgElem.attr("alt").trim();
+            }
+
+            Element metaElem = item.selectFirst(".afc-meta");
+            String metaText = metaElem != null ? metaElem.text().trim() : "";
+
+            String type = "";
+            String releaseYear = "";
+            String episodes = "";
+            String duration = "";
+
+            if (!Strings.isNullOrEmpty(metaText)) {
+                String[] parts = metaText.split("·");
+                if (parts.length >= 1) {
+                    type = parts[0].trim();
+                }
+                if (parts.length >= 2) {
+                    releaseYear = parts[1].trim();
+                }
+                if (parts.length >= 3) {
+                    episodes = parts[2].replace("сер.", "").trim();
+                }
+                if (parts.length >= 4) {
+                    duration = parts[3].trim().replace("по ", "");
+                }
+
+            }
+
             int animeId = ParserUtils.getAnimeId(animeUrl);
+            if (animeId == 0 && !Strings.isNullOrEmpty(currentAnimeUrl)) {
+                animeId = ParserUtils.getAnimeId(currentAnimeUrl);
+            }
 
-            FranchiseModel franchise = new FranchiseModel(animeId, animeTitle, imageUrl, animeUrl, isCurrent);
+            if (!isCurrent && !Strings.isNullOrEmpty(currentAnimeUrl) && !Strings.isNullOrEmpty(animeUrl)) {
+                if (animeUrl.equals(currentAnimeUrl) || ParserUtils.getAnimeId(animeUrl) == ParserUtils.getAnimeId(currentAnimeUrl)) {
+                    isCurrent = true;
+                }
+            }
+
+            FranchiseModel franchise = new FranchiseModel(animeId, animeTitle, posterUrl, animeUrl, isCurrent);
+            franchise.setType(type);
             franchise.setReleaseYear(releaseYear);
-            franchise.setEpisodes(series);
+            franchise.setEpisodes(episodes);
+            franchise.setDuration(duration);
             franchises.add(franchise);
         }
         return franchises;

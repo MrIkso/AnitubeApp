@@ -1,6 +1,7 @@
 package com.mrikso.anitube.app.adapters;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -8,6 +9,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.color.MaterialColors;
+import com.google.common.base.Strings;
 import com.mrikso.anitube.app.comparator.FranchiseDiffCallback;
 import com.mrikso.anitube.app.databinding.ItemFranchiseBinding;
 import com.mrikso.anitube.app.model.FranchiseModel;
@@ -46,14 +48,52 @@ public class FranchisesAdapter extends ListAdapter<FranchiseModel, FranchisesAda
 
         public void bind(FranchiseModel release) {
             binding.tvTitle.setText(release.getTitle());
-            binding.tvYear.setText(release.getReleaseYear());
-            binding.tvEpisodes.setText(release.getEpisodes());
+
+            if (!Strings.isNullOrEmpty(release.getType())) {
+                binding.typeLayout.setVisibility(View.VISIBLE);
+                binding.tvType.setText(release.getType());
+            } else {
+                binding.typeLayout.setVisibility(View.GONE);
+            }
+
+            if (!Strings.isNullOrEmpty(release.getReleaseYear())) {
+                binding.yearLayout.setVisibility(View.VISIBLE);
+                binding.tvYear.setText(release.getReleaseYear());
+            } else {
+                binding.yearLayout.setVisibility(View.GONE);
+            }
+
+            String episodes = release.getEpisodes();
+            String duration = release.getDuration();
+            String episodesText = episodes != null ? episodes : "";
+            if (!Strings.isNullOrEmpty(duration)) {
+                if (!episodesText.isEmpty()) {
+                    episodesText += " (" + duration + ")";
+                } else {
+                    episodesText = duration;
+                }
+            }
+
+            if (!Strings.isNullOrEmpty(episodesText)) {
+                binding.episodesLayout.setVisibility(View.VISIBLE);
+                binding.tvEpisodes.setText(episodesText);
+            } else {
+                binding.episodesLayout.setVisibility(View.GONE);
+            }
+
             ViewUtils.loadImage(binding.poster, ParserUtils.normalizeUrl(release.getPosterUrl()));
+
             if (release.isCurrent()) {
                 binding.getRoot().setEnabled(false);
-                binding.getRoot().setBackgroundColor(
-                        MaterialColors.getColor(binding.getRoot(), com.google.android.material.R.attr.colorSurfaceContainer));
+                binding.indicatorCurrent.setVisibility(View.VISIBLE);
+                int primaryColor = MaterialColors.getColor(binding.getRoot(), androidx.appcompat.R.attr.colorPrimary, 0);
+                binding.tvTitle.setTextColor(primaryColor);
+
             } else {
+                binding.getRoot().setEnabled(true);
+                binding.indicatorCurrent.setVisibility(View.GONE);
+                int onSurfaceColor = MaterialColors.getColor(binding.getRoot(), com.google.android.material.R.attr.colorOnSurface, 0);
+                binding.tvTitle.setTextColor(onSurfaceColor);
                 if (listener != null) {
                     binding.getRoot().setOnClickListener(v -> listener.onReleaseItemSelected(release.getAnimeUrl()));
                 }
