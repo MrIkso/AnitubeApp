@@ -18,6 +18,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
+import android.os.SystemClock;
 import android.util.Rational;
 import android.view.KeyEvent;
 import android.view.SurfaceView;
@@ -28,7 +29,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.OptIn;
 import androidx.appcompat.app.AlertDialog;
@@ -105,6 +108,8 @@ public class PlayerActivity extends AppCompatActivity {
     public static final int PLAYBACK_ACTION_PAUSE = 2;
     public static final int PLAYBACK_ACTION_NEXT = 3;
     public static final int PLAYBACK_ACTION_PREV = 4;
+
+    private static final long BACK_EXIT_INTERVAL_MS = 2000L;
 
     private static final String EMPTY_STRING_VALUE = "~";
     private static final int EMPTY_EPISODE_NUMBER_VALUE = 0;
@@ -183,6 +188,7 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
         loadSettings();
         setView();
         initViewModel();
@@ -1010,16 +1016,25 @@ public class PlayerActivity extends AppCompatActivity {
         longPressAction = prefs.getPlayerLongPressAction();
     }
 
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        if (isLock) {
-        } else {
-            // super.onBackPressed();
-            finish();
-            // Navigation.findNavController(this, R.id.nav_host_fragment).navigateUp();
+    private long lastBackPressTime = -BACK_EXIT_INTERVAL_MS;
+
+    // The first press shows the controls and a hint, the second one closes the player.
+    private final OnBackPressedCallback backCallback = new OnBackPressedCallback(true) {
+        @Override
+        public void handleOnBackPressed() {
+            if (isLock) return;
+
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastBackPressTime < BACK_EXIT_INTERVAL_MS) {
+                finish();
+                return;
+            }
+            lastBackPressTime = now;
+            playerView.showController();
+            Toast.makeText(PlayerActivity.this, R.string.press_back_again_to_exit, Toast.LENGTH_SHORT)
+                    .show();
         }
-    }
+    };
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
