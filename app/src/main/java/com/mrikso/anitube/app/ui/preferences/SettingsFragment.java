@@ -20,13 +20,15 @@ import com.mrikso.anitube.app.BuildConfig;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.ui.base.BasePreferenceFragment;
-import com.mrikso.anitube.app.update.AppUpdater;
+import com.mrikso.anitube.app.ui.update.AppUpdater;
 import com.mrikso.anitube.app.utils.IntentUtils;
 import com.mrikso.anitube.app.utils.PreferenceKeys;
 import com.mrikso.anitube.app.utils.PreferenceUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
 import com.mrikso.anitube.app.worker.NotificationsWorker;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 import okhttp3.HttpUrl;
@@ -35,7 +37,9 @@ import okhttp3.HttpUrl;
 public class SettingsFragment extends BasePreferenceFragment implements Preference.OnPreferenceChangeListener {
     private PreferencesHelper prefHelper;
     private SharedViewModel viewModel;
-    private AppUpdater appUpdater;
+
+    @Inject
+    AppUpdater appUpdater;
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, String rootKey) {
@@ -96,7 +100,6 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
         bindOnPreferenceChangeListener(PreferenceKeys.PREF_KEY_LOAD_ADDITIONAL_ANIME_INFO);
 
         // about prefs
-        appUpdater = new AppUpdater(requireActivity());
         PreferenceUtils.setOnPreferenceClickListener(findPreference(PreferenceKeys.PREF_KEY_UPDATE_CHECK_NOW), preference -> {
             appUpdater.checkManually();
             return true;

@@ -1,4 +1,4 @@
-package com.mrikso.anitube.app.update;
+package com.mrikso.anitube.app.ui.update;
 
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
@@ -6,9 +6,9 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
-import androidx.activity.ComponentActivity;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
@@ -17,29 +17,34 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.mrikso.anitube.app.BuildConfig;
 import com.mrikso.anitube.app.R;
+import com.mrikso.anitube.app.network.response.ReleaseResponse;
+import com.mrikso.anitube.app.repository.UpdateRepository;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
+import com.mrikso.anitube.app.utils.VersionUtils;
 
 import java.io.File;
 import java.util.Optional;
 
+import javax.inject.Inject;
+
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/** Offers to download and install a newer release from GitHub. */
 public class AppUpdater {
     private static final String TAG = "AppUpdater";
     private static final long CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L;
 
-    private final ComponentActivity activity;
-    private final File apk;
-    private final UpdateRepository repository = new UpdateRepository();
+    private final FragmentActivity activity;
+    private final UpdateRepository repository;
+    private final File apkFile;
     private final CompositeDisposable disposables = new CompositeDisposable();
     private Dialog dialog;
 
-    public AppUpdater(@NonNull ComponentActivity activity) {
+    @Inject
+    public AppUpdater(FragmentActivity activity, UpdateRepository repository) {
         this.activity = activity;
-        apk = new File(activity.getCacheDir(), "update.apk");
+        this.repository = repository;
+        apkFile = new File(activity.getCacheDir(), "update.apk");
     }
 
     /** Checks at most once a day and stays silent if there is nothing to install. */
@@ -57,7 +62,6 @@ public class AppUpdater {
         check(true);
     }
 
-    /** Must be called when the screen is destroyed. */
     public void dispose() {
         disposables.dispose();
         dismissDialog();
@@ -67,7 +71,6 @@ public class AppUpdater {
         disposables.clear();
         disposables.add(repository.getLatestRelease()
                 .map(this::findUpdate)
-                .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(update -> {
                     if (update.isPresent()) {
@@ -86,10 +89,13 @@ public class AppUpdater {
                 }));
     }
 
-    private Optional<ReleaseInfo> findUpdate(ReleaseInfo release) {
-        if (VersionUtils.isNewer(release.getVersion(), BuildConfig.VERSION_NAME)) return Optional.of(release);
+    private Optional<ReleaseResponse> findUpdate(ReleaseResponse release) {
+        if (VersionUtils.isNewer(release.getVersion(), BuildConfig.VERSION_NAME)) {
+            if (release.getApk() == null) throw new IllegalStateException("The latest release has no APK");
+            return Optional.of(release);
+        }
         // The downloaded update is installed already.
-        apk.delete();
+        apkFile.delete();
         return Optional.empty();
     }
 
@@ -98,12 +104,12 @@ public class AppUpdater {
         PreferencesHelper.getInstance().setLastUpdateCheckTime(System.currentTimeMillis());
     }
 
-    private void showUpdateDialog(ReleaseInfo release) {
+    private void showUpdateDialog(ReleaseResponse release) {
         String notes = release.getNotes().replace("**", "").trim();
         AlertDialog updateDialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(activity.getString(R.string.update_available, release.getVersion()))
                 .setMessage(TextUtils.isEmpty(notes) ? null : notes)
-                .setPositiveButton(R.string.update_install, (d, which) -> download(release))
+                .setPositiveButton(R.string.update_install, (d, which) -> download(release.getApk()))
                 .setNegativeButton(R.string.update_later, (d, which) -> postponeCheck())
                 .setOnCancelListener(d -> postponeCheck())
                 .create();
@@ -112,7 +118,7 @@ public class AppUpdater {
         showDialog(updateDialog);
     }
 
-    private void download(ReleaseInfo release) {
+    private void download(ReleaseResponse.Asset apk) {
         LinearProgressIndicator progress = new LinearProgressIndicator(activity);
         int padding = (int) (24 * activity.getResources().getDisplayMetrics().density);
         progress.setPadding(padding, padding, padding, 0);
@@ -126,8 +132,7 @@ public class AppUpdater {
                 .setNegativeButton(android.R.string.cancel, (d, which) -> downloadDisposable.dispose())
                 .create());
 
-        downloadDisposable.add(repository.download(release, apk)
-                .subscribeOn(Schedulers.io())
+        downloadDisposable.add(repository.download(apk, apkFile)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(percent -> progress.setProgressCompat(percent, true), throwable -> {
                     Log.e(TAG, "failed to download the update", throwable);
@@ -148,7 +153,7 @@ public class AppUpdater {
                 owner.getLifecycle().removeObserver(this);
                 try {
                     // The system asks for the permission to install apps if it is not granted yet.
-                    AppUtils.installApp(apk);
+                    AppUtils.installApp(apkFile);
                 } catch (ActivityNotFoundException e) {
                     Log.e(TAG, "failed to open the installer", e);
                     Toast.makeText(activity, R.string.update_install_failed, Toast.LENGTH_LONG).show();

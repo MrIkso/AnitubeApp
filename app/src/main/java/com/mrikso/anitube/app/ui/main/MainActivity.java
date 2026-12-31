@@ -19,11 +19,13 @@ import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.ActivityMainBinding;
-import com.mrikso.anitube.app.update.AppUpdater;
+import com.mrikso.anitube.app.ui.update.AppUpdater;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
 import com.mrikso.anitube.app.worker.NotificationsWorker;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -37,7 +39,9 @@ public class MainActivity extends AppCompatActivity {
     private int lastBottomNavItemId = -1;
     private static final long DOUBLE_TAP_TIMEOUT = 500;
     private ActivityResultLauncher<String> notificationPermissionLauncher;
-    private AppUpdater appUpdater;
+
+    @Inject
+    AppUpdater appUpdater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -105,7 +109,6 @@ public class MainActivity extends AppCompatActivity {
 
         requestNotificationPermissionIfNeeded();
 
-        appUpdater = new AppUpdater(this);
         appUpdater.checkAutomatically();
     }
 

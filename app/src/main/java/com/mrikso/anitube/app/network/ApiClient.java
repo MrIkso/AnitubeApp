@@ -20,4 +20,5 @@ public class ApiClient {
     public static final String LOSTPASSWORD_URL = BASE_URL + "/index.php?do=lostpassword";
     public static final String HIKKA_URL = "https://hikka.io";
     public static final String HIKKA_API_URL = "https://api.hikka.io";
+    public static final String GITHUB_API_URL = "https://api.github.com";
 }
