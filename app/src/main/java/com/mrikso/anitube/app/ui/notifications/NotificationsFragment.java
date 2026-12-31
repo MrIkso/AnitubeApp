@@ -11,13 +11,13 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.common.base.Strings;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.NotificationsAdapter;
 import com.mrikso.anitube.app.databinding.FragmentNotificationsBinding;
 import com.mrikso.anitube.app.model.NotificationModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.DialogUtils;
 import com.mrikso.anitube.app.utils.LoadStateHelper;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
@@ -70,7 +70,8 @@ public class NotificationsFragment extends Fragment implements NotificationsAdap
         }
 
         adapter = new NotificationsAdapter(this);
-        binding.recyclerViewNotifications.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerViewNotifications.setLayoutManager(
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_notifications));
         binding.recyclerViewNotifications.setAdapter(adapter);
 
         binding.swipeRefreshLayout.setOnRefreshListener(() -> {

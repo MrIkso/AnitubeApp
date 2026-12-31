@@ -12,21 +12,21 @@
         android:layout_height="fill_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="@dimen/state_padding"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/iv_icon"
-            android:layout_width="156dp"
-            android:layout_height="156dp"
+            android:layout_width="@dimen/state_icon_size"
+            android:layout_height="@dimen/state_icon_size"
             android:src="@drawable/image_error" />
 
         <TextView
             android:id="@+id/error_message_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginTop="@dimen/state_title_margin_top"
+            android:layout_marginBottom="@dimen/state_title_margin_bottom"
             android:fontFamily="@font/roboto_medium"
             android:text="@string/oh_something_went_wrong"
             android:textSize="16sp" />
@@ -43,7 +43,7 @@
             android:id="@+id/button_ll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/state_buttons_margin_top"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton

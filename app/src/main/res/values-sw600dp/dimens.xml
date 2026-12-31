@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Chosen so the remaining content stays close to 480dp on each breakpoint. -->
+    <dimen name="settings_side_margin">20dp</dimen>
+    <!-- Keep enough room for the details pane on medium-width tablets. -->
+    <dimen name="details_side_pane_width">220dp</dimen>
+</resources>

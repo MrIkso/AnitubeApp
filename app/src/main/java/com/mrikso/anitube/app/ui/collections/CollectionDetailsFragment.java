@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.paging.LoadState;
 import androidx.paging.PagingData;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.appbar.AppBarLayout;
 import com.mrikso.anitube.app.R;
@@ -24,6 +23,7 @@ import com.mrikso.anitube.app.model.AnimeReleaseModel;
 import com.mrikso.anitube.app.model.CollectionModel;
 import com.mrikso.anitube.app.network.ApiClient;
 import com.mrikso.anitube.app.ui.search_result.SearchResultViewModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 import com.mrikso.anitube.app.utils.IntentUtils;
 import com.mrikso.anitube.app.utils.ParserUtils;
@@ -93,9 +93,6 @@ public class CollectionDetailsFragment extends Fragment {
         binding.toolbar.setNavigationIcon(R.drawable.ic_back);
         binding.toolbar.inflateMenu(R.menu.collection_detail);
 
-        binding.collectionsRv.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
-
         animePpagingAdapter = new AnimePagingAdapter(new AnimeReleaseComparator(), GlideLoadUtils.getGlide(requireContext()));
         animePpagingAdapter.setOnItemClickListener(link -> {
             openDetailsFragment(link);
@@ -135,6 +132,9 @@ public class CollectionDetailsFragment extends Fragment {
             }
             return null;
         });
+
+        binding.collectionsRv.setLayoutManager(AdaptiveLayoutUtils.createPagingLayoutManager(
+                requireContext(), R.integer.grid_columns_anime_list, animePpagingAdapter));
 
         binding.collectionsRv.setAdapter(animePpagingAdapter.withLoadStateFooter(new MoviesLoadStateAdapter(v -> {
             animePpagingAdapter.retry();

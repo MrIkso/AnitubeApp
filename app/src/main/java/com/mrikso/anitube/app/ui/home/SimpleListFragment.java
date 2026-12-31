@@ -10,12 +10,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.SimpleAdapter;
 import com.mrikso.anitube.app.databinding.FragmentSearchResultBinding;
 import com.mrikso.anitube.app.model.SimpleModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 
 import java.util.List;
 
@@ -84,7 +84,7 @@ public class SimpleListFragment extends Fragment {
 
     private void initViews() {
         binding.recyclerView.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_simple_list));
 
         adapter = new SimpleAdapter();
         adapter.setOnItemClickListener(this::openDetailsFragment);

@@ -28,6 +28,7 @@ import com.mrikso.anitube.app.adapters.SuggestionAdapter;
 import com.mrikso.anitube.app.comparator.AnimeReleaseComparator;
 import com.mrikso.anitube.app.databinding.FragmentSearchBinding;
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 import com.mrikso.anitube.app.utils.PreferenceKeys;
 import com.mrikso.anitube.app.utils.PreferenceUtils;
@@ -148,6 +149,13 @@ public class SearchFragment extends Fragment
         viewModel.isShowSearchResultAdapter().observe(getViewLifecycleOwner(), result -> {
             // Log.i("tag", "isShowSearchResultAdapter observe called");
             if (binding != null) {
+                if (result) {
+                    binding.recyclerView.setLayoutManager(AdaptiveLayoutUtils.createVerticalLayoutManager(
+                            requireContext(), R.integer.grid_columns_search));
+                } else {
+                    binding.recyclerView.setLayoutManager(
+                            new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
+                }
                 binding.recyclerView.setAdapter(result ? pagingAdapter : recentSearchAdapter);
             }
         });

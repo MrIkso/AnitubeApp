@@ -10,7 +10,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.common.base.Strings;
 import com.mrikso.anitube.app.R;
@@ -18,6 +17,7 @@ import com.mrikso.anitube.app.adapters.MySubscriptionsAdapter;
 import com.mrikso.anitube.app.databinding.FragmentMySubscriptionsBinding;
 import com.mrikso.anitube.app.model.subscription.SubscriptionBadge;
 import com.mrikso.anitube.app.model.subscription.SubscriptionModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.LoadStateHelper;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
@@ -62,7 +62,8 @@ public class MySubscriptionsFragment extends Fragment implements MySubscriptions
         binding.toolbar.setNavigationOnClickListener(v -> Navigation.findNavController(requireView()).popBackStack());
 
         adapter = new MySubscriptionsAdapter(this);
-        binding.recyclerViewSubscriptions.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerViewSubscriptions.setLayoutManager(
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_wide_rows));
         binding.recyclerViewSubscriptions.setAdapter(adapter);
 
         binding.swipeRefreshLayout.setOnRefreshListener(() -> {

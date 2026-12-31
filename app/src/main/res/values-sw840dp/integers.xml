@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Large tablets by smallest width, so landscape phones keep their single-column list. -->
+    <integer name="grid_columns_anime_list">3</integer>
+    <integer name="grid_columns_notifications">2</integer>
+    <integer name="grid_columns_wide_rows">2</integer>
+    <integer name="grid_columns_collections">3</integer>
+    <integer name="grid_columns_search">3</integer>
+    <integer name="grid_columns_simple_list">3</integer>
+    <integer name="grid_columns_home_actions">4</integer>
+    <integer name="grid_columns_home_new_anime">3</integer>
+</resources>

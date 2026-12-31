@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Extra-large tablets by smallest width. -->
+    <integer name="grid_columns_anime_list">4</integer>
+    <integer name="grid_columns_notifications">3</integer>
+    <integer name="grid_columns_wide_rows">3</integer>
+    <integer name="grid_columns_collections">4</integer>
+    <integer name="grid_columns_search">4</integer>
+    <integer name="grid_columns_simple_list">4</integer>
+    <integer name="grid_columns_home_actions">4</integer>
+    <integer name="grid_columns_home_new_anime">4</integer>
+</resources>

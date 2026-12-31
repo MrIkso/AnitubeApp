@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phones: single-column lists. -->
+    <integer name="grid_columns_anime_list">1</integer>
+    <integer name="grid_columns_notifications">1</integer>
+    <integer name="grid_columns_wide_rows">1</integer>
+    <integer name="grid_columns_collections">1</integer>
+    <integer name="grid_columns_search">1</integer>
+    <integer name="grid_columns_simple_list">1</integer>
+    <integer name="grid_columns_home_actions">2</integer>
+    <integer name="grid_columns_home_new_anime">1</integer>
+</resources>

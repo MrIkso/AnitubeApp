@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="interesting_anime_card_width">280dp</dimen>
-    <dimen name="interesting_anime_card_height">200dp</dimen>
+    <dimen name="state_icon_size">112dp</dimen>
+    <dimen name="state_padding">12dp</dimen>
+    <dimen name="state_title_margin_top">12dp</dimen>
+    <dimen name="state_title_margin_bottom">4dp</dimen>
+    <dimen name="state_buttons_margin_top">12dp</dimen>
 </resources>

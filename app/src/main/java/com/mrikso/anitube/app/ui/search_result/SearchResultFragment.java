@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.paging.LoadState;
 import androidx.paging.PagingData;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.AnimePagingAdapter;
@@ -20,6 +19,7 @@ import com.mrikso.anitube.app.adapters.MoviesLoadStateAdapter;
 import com.mrikso.anitube.app.comparator.AnimeReleaseComparator;
 import com.mrikso.anitube.app.databinding.FragmentSearchResultBinding;
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -60,9 +60,6 @@ public class SearchResultFragment extends Fragment {
     }
 
     private void initViews() {
-        binding.recyclerView.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
-
         animePagingAdapter = new AnimePagingAdapter(new AnimeReleaseComparator(), GlideLoadUtils.getGlide(requireContext()));
         animePagingAdapter.setOnItemClickListener(this::openDetailsFragment);
         animePagingAdapter.addLoadStateListener(combinedLoadStates -> {
@@ -105,6 +102,9 @@ public class SearchResultFragment extends Fragment {
             }
             return null;
         });
+
+        binding.recyclerView.setLayoutManager(AdaptiveLayoutUtils.createPagingLayoutManager(
+                requireContext(), R.integer.grid_columns_search, animePagingAdapter));
 
         binding.recyclerView.setAdapter(animePagingAdapter.withLoadStateFooter(new MoviesLoadStateAdapter(v -> {
             animePagingAdapter.retry();

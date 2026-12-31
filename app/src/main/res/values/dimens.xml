@@ -24,4 +24,17 @@
 
 	<dimen name="interesting_anime_card_width">200dp</dimen>
 	<dimen name="interesting_anime_card_height">160dp</dimen>
+
+	<!-- Maximum widths used to keep forms and single-column content readable on large screens. -->
+	<dimen name="form_max_width">480dp</dimen>
+	<dimen name="profile_max_width">640dp</dimen>
+	<dimen name="details_side_pane_width">300dp</dimen>
+	<dimen name="settings_side_margin">0dp</dimen>
+
+	<!-- Shared empty/error state sizing; reduced in landscape to fit short screens. -->
+	<dimen name="state_icon_size">156dp</dimen>
+	<dimen name="state_padding">16dp</dimen>
+	<dimen name="state_title_margin_top">24dp</dimen>
+	<dimen name="state_title_margin_bottom">8dp</dimen>
+	<dimen name="state_buttons_margin_top">24dp</dimen>
 </resources>

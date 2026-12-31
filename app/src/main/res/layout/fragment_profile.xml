@@ -47,14 +47,22 @@
                     android:layout_width="fill_parent"
                     android:layout_height="fill_parent">
 
-                    <LinearLayout
-                        android:id="@+id/content"
+                    <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="match_parent">
+
+                        <LinearLayout
+                        android:id="@+id/content"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                         android:layout_marginTop="15dp"
                         android:orientation="vertical"
                         android:visibility="gone"
-                        tools:visibility="visible">
+                            tools:visibility="visible"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintWidth_max="@dimen/profile_max_width">
 
                         <include
                             android:id="@+id/layout_profile_header"
@@ -220,6 +228,8 @@
                             android:visibility="gone" />
 
                     </LinearLayout>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <include
                         android:id="@+id/load_state_layout"

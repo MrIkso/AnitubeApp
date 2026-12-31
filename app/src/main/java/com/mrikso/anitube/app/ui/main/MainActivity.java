@@ -16,7 +16,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationBarView;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.ActivityMainBinding;
 import com.mrikso.anitube.app.utils.ParserUtils;
@@ -51,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
                 (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         navController = navHostFragment.getNavController();
         // navController = Navigation.findNavController(this, R.id.nav_host_fragment);
-        NavigationUI.setupWithNavController(binding.bttomNav, navController);
+        NavigationUI.setupWithNavController((NavigationBarView) binding.bttomNav, navController);
 
         navController.addOnDestinationChangedListener((nav, destination, bundle) -> {
             if (destination.getId() == R.id.nav_screenshots
@@ -63,14 +63,14 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        binding.bttomNav.setOnItemSelectedListener(item -> {
+        ((NavigationBarView) binding.bttomNav).setOnItemSelectedListener(item -> {
             int selectedItemId = item.getItemId();
             long currentTime = System.currentTimeMillis();
 
             if (selectedItemId == lastBottomNavItemId && (currentTime - lastBottomNavClickTime) < DOUBLE_TAP_TIMEOUT) {
                 navigateToRoot(selectedItemId);
             } else {
-                handleBottomNavItemSelections(binding.bttomNav, selectedItemId);
+                handleBottomNavItemSelections((NavigationBarView) binding.bttomNav, selectedItemId);
                 NavigationUI.onNavDestinationSelected(item, navController);
             }
 
@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
-        binding.bttomNav.setOnItemReselectedListener(item -> {
+        ((NavigationBarView) binding.bttomNav).setOnItemReselectedListener(item -> {
             int selectedItemId = item.getItemId();
             long currentTime = System.currentTimeMillis();
 
@@ -117,7 +117,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void handleBottomNavItemSelections(BottomNavigationView bn, int itemId) {
+    private void handleBottomNavItemSelections(NavigationBarView bn, int itemId) {
         bn.getMenu().findItem(itemId).setChecked(true);
     }
 

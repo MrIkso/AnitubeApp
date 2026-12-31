@@ -11,13 +11,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.paging.LoadState;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.common.base.Strings;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.NotificationsPagingAdapter;
 import com.mrikso.anitube.app.databinding.FragmentAllNotificationsBinding;
 import com.mrikso.anitube.app.model.NotificationModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.LoadStateHelper;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 
@@ -61,7 +61,8 @@ public class AllNotificationsFragment extends Fragment implements NotificationsP
         binding.toolbar.setNavigationOnClickListener(v -> Navigation.findNavController(requireView()).popBackStack());
 
         adapter = new NotificationsPagingAdapter(this);
-        binding.recyclerViewAllNotifications.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerViewAllNotifications.setLayoutManager(
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_notifications));
         binding.recyclerViewAllNotifications.setAdapter(adapter);
 
         adapter.addLoadStateListener(combinedLoadStates -> {

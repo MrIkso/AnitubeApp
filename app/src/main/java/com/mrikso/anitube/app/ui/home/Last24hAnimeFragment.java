@@ -11,13 +11,15 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavDirections;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.Anime24hAdapter;
 import com.mrikso.anitube.app.databinding.FragmentLast24hAnimeBinding;
 import com.mrikso.anitube.app.model.Anime24hItem;
 import com.mrikso.anitube.app.model.LoadState;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.LoadStateHelper;
 
 import java.util.List;
@@ -56,12 +58,24 @@ public class Last24hAnimeFragment extends Fragment implements Anime24hAdapter.On
         loadStateHelper = new LoadStateHelper(binding.loadStateLayout, binding.swipeRefreshLayout);
         loadStateHelper.setOnRetryListener(() -> viewModel.loadTodayAnimes());
 
-        binding.recyclerView.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
-
         adapter = new Anime24hAdapter();
         adapter.setOnItemClickListener(this);
 
+        RecyclerView.LayoutManager layoutManager = AdaptiveLayoutUtils.createVerticalLayoutManager(
+                requireContext(), R.integer.grid_columns_wide_rows);
+        if (layoutManager instanceof GridLayoutManager) {
+            GridLayoutManager gridLayoutManager = (GridLayoutManager) layoutManager;
+            gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                @Override
+                public int getSpanSize(int position) {
+                    // Date/time headers should span the whole width of the grid.
+                    return adapter.getItemViewType(position) == Anime24hItem.TYPE_HEADER
+                            ? gridLayoutManager.getSpanCount()
+                            : 1;
+                }
+            });
+        }
+        binding.recyclerView.setLayoutManager(layoutManager);
         binding.recyclerView.setAdapter(adapter);
 
         binding.back.setOnClickListener(

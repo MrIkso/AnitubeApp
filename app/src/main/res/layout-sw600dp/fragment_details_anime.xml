@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/details_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="true">
+
+    <com.mrikso.anitube.app.view.CustomSwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/nested_scroll_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <FrameLayout
+                android:id="@+id/content_frame"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/cl_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:fitsSystemWindows="true"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <!-- Left pane: poster, score, title and actions. -->
+                    <LinearLayout
+                        android:layout_width="@dimen/details_side_pane_width"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <FrameLayout
+                            android:id="@+id/poster_frame"
+                            android:layout_width="match_parent"
+                            android:layout_height="360dp">
+
+                            <androidx.appcompat.widget.AppCompatImageView
+                                android:id="@+id/poster_bg"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                tools:src="@drawable/image_hello" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/shadow_gradient" />
+
+                            <com.google.android.material.card.MaterialCardView
+                                style="?attr/materialCardViewFilledStyle"
+                                android:layout_width="160dp"
+                                android:layout_height="260dp"
+                                android:layout_gravity="center"
+                                app:cardElevation="0dp">
+
+                                <com.google.android.material.imageview.ShapeableImageView
+                                    android:id="@+id/poster"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:scaleType="centerCrop"
+                                    app:shapeAppearanceOverlay="@style/CardViewShapeableImageView"
+                                    tools:src="@drawable/image_hello" />
+                            </com.google.android.material.card.MaterialCardView>
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:id="@+id/ll_score"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:visibility="gone"
+                            tools:visibility="visible">
+
+                            <RatingBar
+                                android:id="@+id/rb_score"
+                                style="@style/Widget.AppCompat.RatingBar.Small"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:isIndicator="true"
+                                android:numStars="5"
+                                android:progressBackgroundTint="?attr/colorSurfaceVariant"
+                                android:progressTint="@color/material_yellow"
+                                android:rating="5.0"
+                                android:scaleX="1.25"
+                                android:scaleY="1.25" />
+
+                            <TextView
+                                android:id="@+id/tv_score"
+                                style="@style/TextLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="18dp"
+                                android:includeFontPadding="false"
+                                tools:text="10/10" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/ll_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:clickable="true"
+                                android:ellipsize="end"
+                                android:fontFamily="@font/roboto_bold"
+                                android:gravity="center"
+                                android:maxLines="3"
+                                android:textColor="@color/text"
+                                android:textSize="20sp"
+                                tools:text="БЛІЧ: ТИСЯЧОЛІТНЯ КРИВАВА ВІЙНА" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/fab_watch"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="24dp"
+                            android:layout_marginTop="8dp"
+                            android:elevation="4dp"
+                            android:text="@string/play"
+                            android:textAllCaps="false"
+                            app:cornerRadius="16dp"
+                            app:icon="@drawable/ic_play_circle"
+                            app:iconGravity="textStart" />
+
+                        <include
+                            android:id="@+id/layout_release_action"
+                            layout="@layout/layout_release_action"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" />
+
+                    </LinearLayout>
+
+                    <!-- Right pane: details, description, media and recommendations. -->
+                    <LinearLayout
+                        android:id="@+id/details_ll"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/layout_margin_bottom"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingBottom="16dp">
+
+                        <include
+                            android:id="@+id/layout_info"
+                            style="@style/layout_detail_item"
+                            layout="@layout/layout_info" />
+
+                        <include
+                            android:id="@+id/layout_description"
+                            style="@style/layout_detail_item"
+                            layout="@layout/layout_description" />
+
+                        <include
+                            android:id="@+id/layout_trailer"
+                            style="@style/layout_detail_item"
+                            layout="@layout/layout_trailer_video" />
+
+                        <include
+                            android:id="@+id/layout_screenshots"
+                            style="@style/layout_detail_item"
+                            layout="@layout/layout_screenshots" />
+
+                        <include
+                            android:id="@+id/layout_franchises"
+                            style="@style/layout_detail_item"
+                            layout="@layout/layout_franchises" />
+
+                        <include
+                            android:id="@+id/layout_similar"
+                            style="@style/layout_detail_item"
+                            layout="@layout/layout_similar" />
+
+                    </LinearLayout>
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/load_state_layout"
+                    layout="@layout/load_state_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    tools:visibility="gone" />
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.mrikso.anitube.app.view.CustomSwipeRefreshLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_back"
+        style="style/ShapeAppearanceOverlayExtended"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        app:backgroundTint="?attr/colorSurfaceContainer"
+        app:borderWidth="0dp"
+        app:elevation="2dp"
+        app:fabCustomSize="42dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlayExtended"
+        app:srcCompat="@drawable/ic_back"
+        app:tint="?attr/colorPrimary" />
+
+</FrameLayout>

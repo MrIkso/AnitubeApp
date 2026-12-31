@@ -20,6 +20,7 @@ import com.mrikso.anitube.app.adapters.MoviesLoadStateAdapter;
 import com.mrikso.anitube.app.databinding.FragmentCollectionsBinding;
 import com.mrikso.anitube.app.model.CollectionModel;
 import com.mrikso.anitube.app.model.UserModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
 import com.mrikso.anitube.app.utils.ViewUtils;
@@ -96,6 +97,9 @@ public class CollectionsFragment extends Fragment {
             }
             return null;
         });
+        binding.collectionsRv.setLayoutManager(AdaptiveLayoutUtils.createPagingLayoutManager(
+                requireContext(), R.integer.grid_columns_collections, collectionPagingAdapter));
+
         binding.collectionsRv.setAdapter(collectionPagingAdapter.withLoadStateFooter(new MoviesLoadStateAdapter(v -> {
             collectionPagingAdapter.retry();
         })));

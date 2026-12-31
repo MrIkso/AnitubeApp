@@ -12,7 +12,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,6 +29,7 @@ import com.mrikso.anitube.app.adapters.ReleaseAnimeAdapter;
 import com.mrikso.anitube.app.databinding.FragmentHomeBinding;
 import com.mrikso.anitube.app.model.UserModel;
 import com.mrikso.anitube.app.network.ApiClient;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.AutoScrollHelper;
 import com.mrikso.anitube.app.utils.DotsIndicatorDecoration;
 import com.mrikso.anitube.app.utils.ParserUtils;
@@ -139,7 +139,7 @@ public class HomeFragment extends Fragment
         binding.newCollectionLayout.collectionsRecyclerView.setAdapter(collectionsAdapter);
 
         binding.newAnimeLayout.newAnimeRecyclerView.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false));
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_home_new_anime));
         binding.newAnimeLayout.newAnimeRecyclerView.setAdapter(releaseAnimeAdapter);
 
         // Initialize AutoScrollHelper with a 10-second interval (like on the website)
@@ -211,10 +211,9 @@ public class HomeFragment extends Fragment
     private void initAnimeList() {
         actionListAdapter = new ActionListAdapter();
         actionListAdapter.setOnItemClickListener(this::onActionItemClicked);
+        binding.layoutHomeAnimeList.animeListRv.setLayoutManager(
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_home_actions));
         binding.layoutHomeAnimeList.animeListRv.setAdapter(actionListAdapter);
-
-        GridLayoutManager manager = new GridLayoutManager(requireContext(), 2, GridLayoutManager.VERTICAL, false);
-        binding.layoutHomeAnimeList.animeListRv.setLayoutManager(manager);
 
         //  binding.layoutHomeAnimeList.animeListRv.setLayoutManager(
         //      new AutoFitGridLayoutManager(requireContext(), 2));

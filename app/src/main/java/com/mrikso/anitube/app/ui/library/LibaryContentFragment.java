@@ -19,6 +19,7 @@ import com.mrikso.anitube.app.adapters.MoviesLoadStateAdapter;
 import com.mrikso.anitube.app.comparator.AnimeReleaseComparator;
 import com.mrikso.anitube.app.databinding.FragmentLibaryContentBinding;
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
@@ -107,6 +108,9 @@ public class LibaryContentFragment extends Fragment {
             }
             return null;
         });
+
+        binding.animeList.setLayoutManager(AdaptiveLayoutUtils.createPagingLayoutManager(
+                requireContext(), R.integer.grid_columns_anime_list, animePpagingAdapter));
 
             binding.animeList.setAdapter(animePpagingAdapter.withLoadStateFooter(new MoviesLoadStateAdapter(v -> {
                 animePpagingAdapter.retry();

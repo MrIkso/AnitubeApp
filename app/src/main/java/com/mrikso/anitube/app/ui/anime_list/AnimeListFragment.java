@@ -21,6 +21,7 @@ import com.mrikso.anitube.app.comparator.AnimeReleaseComparator;
 import com.mrikso.anitube.app.databinding.FragmentAnimeListBinding;
 import com.mrikso.anitube.app.model.AnimeReleaseModel;
 import com.mrikso.anitube.app.model.UserModel;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
@@ -86,6 +87,9 @@ public class AnimeListFragment extends Fragment {
             }
             return null;
         });
+        binding.animeListRecyclerView.setLayoutManager(AdaptiveLayoutUtils.createPagingLayoutManager(
+                requireContext(), R.integer.grid_columns_anime_list, animePpagingAdapter));
+
         binding.animeListRecyclerView.setAdapter(
                 animePpagingAdapter.withLoadStateFooter(new MoviesLoadStateAdapter(v -> {
                     animePpagingAdapter.retry();

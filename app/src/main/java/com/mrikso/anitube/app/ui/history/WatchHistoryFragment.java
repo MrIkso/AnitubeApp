@@ -15,6 +15,7 @@ import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.WatchHistoryAdapter;
 import com.mrikso.anitube.app.databinding.FragmentWatchHistoryBinding;
 import com.mrikso.anitube.app.ui.library.LibraryFragmentDirections;
+import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.DialogUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 
@@ -85,6 +86,8 @@ public class WatchHistoryFragment extends Fragment {
         // url));
         //                    bottomSheet.show(this);
         //                });
+        binding.historyList.setLayoutManager(
+                AdaptiveLayoutUtils.createVerticalLayoutManager(requireContext(), R.integer.grid_columns_wide_rows));
         binding.historyList.setAdapter(historyAdapter);
     }
 
