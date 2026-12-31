@@ -4,20 +4,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.common.base.Strings;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.mrikso.anitube.app.model.AnimeDetailsModel;
 import com.mrikso.anitube.app.model.AnimeMobileDetailsModel;
 import com.mrikso.anitube.app.model.BaseAnimeModel;
 import com.mrikso.anitube.app.model.DubbersTeam;
 import com.mrikso.anitube.app.model.FranchiseModel;
 import com.mrikso.anitube.app.model.ScreenshotModel;
-import com.mrikso.anitube.app.model.SimpleDetailAnimeModel;
 import com.mrikso.anitube.app.model.SimpleModel;
 import com.mrikso.anitube.app.model.WatchAnimeStatusModel;
 import com.mrikso.anitube.app.utils.ParserUtils;
 
-import org.apache.commons.text.StringEscapeUtils;
 import org.jsoup.internal.StringUtil;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -35,8 +31,6 @@ import io.reactivex.rxjava3.core.Single;
 public class DetailsAnimeParser {
     private static final String TAG = "DetailsAnimeParser";
     private final String LIST_PATTERN = "new(\\s)MyLists\\(\\'(.*)\\',(.*)\\)";
-    private final String DESCRIPTION_PATTERN = "\"description\"\\s*:\\s*\\\"([.+]|[\\s\\S]*)\",([\\s\\S]*)\"duration\"\\s*";
-    private final String TITLE_PATTERN = "\"name\"\\s*:\\s*\\\"([.+]|[\\s\\S]*)\",([\\s\\S]*)\"@id\"\\s*";
 
     public Single<AnimeDetailsModel> getDetailsModel(Document doc) {
         return Single.fromCallable(() -> parseAnimePage(doc));
@@ -50,38 +44,20 @@ public class DetailsAnimeParser {
         Element rootContentElement = doc.selectFirst("div.content");
         Element storyElement = rootContentElement.selectFirst("#dle-content > article.story");
 
-        String jsonDetails = rootContentElement.selectFirst("script[type=application/ld+json]").html();
-
-        String name = ParserUtils.getMatcherResult(TITLE_PATTERN, jsonDetails, 1);
-        if (name != null) {
-            jsonDetails = jsonDetails.replace(name, StringEscapeUtils.escapeJson(name));
-        }
-        String description = ParserUtils.getMatcherResult(DESCRIPTION_PATTERN, jsonDetails, 1);
-        if (description != null) {
-            jsonDetails = jsonDetails.replace(description, StringEscapeUtils.escapeJson(description));
-        }
-        // Log.d(TAG, jsonDetails);
-
-        GsonBuilder builder = new GsonBuilder();
-        //builder.registerTypeAdapter(String.class, new EscapeStringSerializer());
-        //builder.disableHtmlEscaping();
-        Gson gson = builder.create();
-
-        SimpleDetailAnimeModel simpleDetailAnimeModel = gson.fromJson(jsonDetails, SimpleDetailAnimeModel.class);
-
         // #dle-content > article > div:nth-child(1) > div.story_c
         Element storyPostElement = storyElement.selectFirst("div.story_c_left");
-        String animeUrl = simpleDetailAnimeModel.getUrl();
         Element titleElement = storyElement.selectFirst("div.story_c h2");
 
-        int animeId = ParserUtils.getAnimeId(simpleDetailAnimeModel.getId());
+        String animeUrl = doc.select("link[rel=canonical]").attr("href");
+        String posterUrl = doc.select("meta[property=og:image]").attr("content");
+        String title = titleElement.ownText().replaceAll("^Дивитися\\s+|\\s+онлайн$", "").trim();
+        int animeId = ParserUtils.getAnimeId(animeUrl);
 
-        AnimeDetailsModel animeDetailsModel = new AnimeDetailsModel(animeId, simpleDetailAnimeModel.getName(), simpleDetailAnimeModel.getThumbnail(), simpleDetailAnimeModel.getUrl());
-        animeDetailsModel.setDescription(StringEscapeUtils.unescapeJson(simpleDetailAnimeModel.getDescription()));
+        AnimeDetailsModel animeDetailsModel = new AnimeDetailsModel(animeId, title, posterUrl, animeUrl);
+        animeDetailsModel.setDescription(storyElement.select("div.my-text").text());
 
-        String trailerUrl = simpleDetailAnimeModel.getEmbedUrl();
+        String trailerUrl = storyElement.select("a.rollover").attr("href");
         if (!Strings.isNullOrEmpty(trailerUrl)) {
-            trailerUrl = StringEscapeUtils.unescapeHtml4(trailerUrl);
             String trailerPreviewUrl = buildPreviewUrl(trailerUrl);
 
             // трейлер може бути завантажено не на ютуб, тому беремо превь'ю з сайту
