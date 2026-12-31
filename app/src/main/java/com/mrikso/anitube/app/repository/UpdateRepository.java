@@ -76,8 +76,9 @@ public class UpdateRepository {
         }
         if (saved != apk.getSize()) throw new IOException("The file is incomplete");
 
-        String digest = "sha256:" + ConvertUtils.bytes2HexString(sha256.digest());
-        if (apk.getDigest() != null && !apk.getDigest().equalsIgnoreCase(digest)) {
+        String digest = apk.getDigest();
+        if (digest != null && digest.startsWith("sha256:")
+                && !digest.equalsIgnoreCase("sha256:" + ConvertUtils.bytes2HexString(sha256.digest()))) {
             throw new IOException("The checksum does not match");
         }
     }

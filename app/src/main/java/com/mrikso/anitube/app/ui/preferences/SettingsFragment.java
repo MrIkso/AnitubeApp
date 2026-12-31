@@ -167,12 +167,6 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
         });
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        appUpdater.dispose();
-    }
-
     private String buildHikkaOauthUrl() {
         HttpUrl url = HttpUrl.parse(String.format("%s/oauth", ApiClient.HIKKA_URL)).newBuilder()
                 .addQueryParameter("reference", BuildConfig.CLIENT_ID)

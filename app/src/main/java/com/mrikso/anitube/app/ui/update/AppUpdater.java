@@ -27,9 +27,11 @@ import java.util.Optional;
 
 import javax.inject.Inject;
 
+import dagger.hilt.android.scopes.ActivityScoped;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
+@ActivityScoped
 public class AppUpdater {
     private static final String TAG = "AppUpdater";
     private static final long CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L;
