@@ -208,6 +208,18 @@ public class PreferencesHelper {
         preferences.edit().putString(PreferenceKeys.PREF_KEY_LAST_NOTIFICATION_ID, id).apply();
     }
 
+    public boolean isUpdateCheckEnabled() {
+        return preferences.getBoolean(PreferenceKeys.PREF_KEY_UPDATE_CHECK, true);
+    }
+
+    public long getLastUpdateCheckTime() {
+        return preferences.getLong(PreferenceKeys.PREF_KEY_LAST_UPDATE_CHECK_TIME, 0L);
+    }
+
+    public void setLastUpdateCheckTime(long time) {
+        preferences.edit().putLong(PreferenceKeys.PREF_KEY_LAST_UPDATE_CHECK_TIME, time).apply();
+    }
+
     public void applyThemeMode(String mode) {
         switch (mode) {
             case "dark":
