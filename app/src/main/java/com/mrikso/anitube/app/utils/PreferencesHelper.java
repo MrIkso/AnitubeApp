@@ -9,6 +9,7 @@ import androidx.preference.PreferenceManager;
 import com.google.common.base.Strings;
 import com.mrikso.anitube.app.App;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -73,7 +74,7 @@ public class PreferencesHelper {
     }
 
     public Set<String> getCooikes() {
-        return preferences.getStringSet(PreferenceKeys.PREF_KEY_COOKIES, null);
+        return preferences.getStringSet(PreferenceKeys.PREF_KEY_COOKIES, Collections.emptySet());
     }
 
     public boolean isLogin() {

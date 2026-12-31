@@ -6,6 +6,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.webkit.CookieManager;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -26,6 +28,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -36,6 +39,8 @@ public class SplashActivity extends AppCompatActivity {
     private static final String TAG = "SplashActivity";
     ActivitySplashBinding binding;
     private boolean isProceeded = false;
+    private boolean keepSplash = true;
+    private boolean challengeShown = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +48,7 @@ public class SplashActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
 
-        splashScreen.setKeepOnScreenCondition(() -> true);
+        splashScreen.setKeepOnScreenCondition(() -> keepSplash);
 
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -83,6 +88,7 @@ public class SplashActivity extends AppCompatActivity {
                         .addInterceptor(new UserAgentInterceptor(ApiClient.DESKTOP_USER_AGENT))
                         .addInterceptor(new AddCookiesInterceptor())
                         .followRedirects(true)
+                        .callTimeout(15, TimeUnit.SECONDS)
                         .build();
 
                 Request request = new Request.Builder()
@@ -93,25 +99,35 @@ public class SplashActivity extends AppCompatActivity {
                     int code = response.code();
                     Log.d(TAG, "Site response code: " + code);
 
-                    if (code == 200) {
-                        Log.d(TAG, "Site returned 200. Proceeding to MainActivity.");
+                    if (!isChallengeCode(code)) {
+                        Log.d(TAG, "No Cloudflare challenge. Proceeding to MainActivity.");
                         runOnUiThread(this::proceedToMain);
                         return;
                     }
                 }
             } catch (Exception e) {
+                // The site is unreachable, a WebView would not help. MainActivity shows the error.
                 Log.e(TAG, "Error checking site status", e);
+                runOnUiThread(this::proceedToMain);
+                return;
             }
 
-            // If 403, error, or missing cf_clearance, load WebView to pass captcha / Cloudflare challenge
+            // Load WebView to pass captcha / Cloudflare challenge
             runOnUiThread(this::initWebView);
         });
         executor.shutdown();
     }
 
+    private static boolean isChallengeCode(int code) {
+        return code == 403 || code == 429 || code == 503;
+    }
+
     private void initWebView() {
-        if (isProceeded)
+        if (isProceeded || isFinishing())
             return;
+
+        // The splash screen covers the WebView and blocks input, so remove it.
+        keepSplash = false;
 
         WebView webView = binding.webView;
         WebSettings webSettings = webView.getSettings();
@@ -127,12 +143,24 @@ public class SplashActivity extends AppCompatActivity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+                if (request.isForMainFrame() && isChallengeCode(response.getStatusCode())) challengeShown = true;
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                checkCookieAndProceed();
+                if (challengeShown) {
+                    challengeShown = false;
+                    checkCookieAndProceed();
+                } else {
+                    // There is no challenge, so there may be no cf_clearance cookie at all.
+                    saveCookiesAndProceed(CookieManager.getInstance().getCookie(ApiClient.BASE_URL));
+                }
             }
         });
 
+        webView.requestFocus();
         webView.loadUrl(ApiClient.BASE_URL);
     }
 
@@ -141,7 +169,7 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void checkCookieAndProceed() {
-        if (isProceeded)
+        if (isProceeded || isFinishing())
             return;
 
         String cookies = CookieManager.getInstance().getCookie(ApiClient.BASE_URL);
@@ -151,7 +179,15 @@ public class SplashActivity extends AppCompatActivity {
             Log.e(TAG, "Not found required cookie: cf_clearance, waiting for user to solve captcha...");
             checkCookieAndRefetch();
         } else {
-            isProceeded = true;
+            saveCookiesAndProceed(cookies);
+        }
+    }
+
+    private void saveCookiesAndProceed(String cookies) {
+        if (isProceeded)
+            return;
+
+        if (cookies != null) {
             String[] parts = cookies.split(";");
             Set<String> cookiesSet = new HashSet<>();
             for (String part : parts) {
@@ -161,8 +197,8 @@ public class SplashActivity extends AppCompatActivity {
                 }
             }
             PreferencesHelper.getInstance().saveOrUpdateCookies(cookiesSet);
-            proceedToMain();
         }
+        proceedToMain();
     }
 
     private void proceedToMain() {
