@@ -92,6 +92,7 @@ public class SearchFragment extends Fragment
         });
 
         binding.clear.setOnClickListener(v -> searchEdit.setText(""));
+        binding.searchAction.setOnClickListener(v -> performSearch(searchEdit.getText().toString(), true));
 
         handlePagingState();
     }
