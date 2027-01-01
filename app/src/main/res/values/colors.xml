@@ -100,4 +100,10 @@
     <color name="md_theme_surfaceContainerHigh">#F6E4E4</color>
     <color name="md_theme_surfaceContainerHighest">#F0DEDE</color>
 
+    <!--TV details scrim (light theme): translucent white over the blurred backdrop.-->
+    <color name="tv_scrim_start">#F2FFFFFF</color>
+    <color name="tv_scrim_center">#99FFFFFF</color>
+    <color name="tv_scrim_bottom_start">#00FFFFFF</color>
+    <color name="tv_scrim_bottom_center">#33FFFFFF</color>
+    <color name="tv_scrim_bottom_end">#F2FFFFFF</color>
 </resources>

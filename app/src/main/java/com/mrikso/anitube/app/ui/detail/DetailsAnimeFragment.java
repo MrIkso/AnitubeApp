@@ -241,11 +241,13 @@ public class DetailsAnimeFragment extends Fragment
 
         String animeTitle = animeDetails.getTitle();
         binding.title.setText(animeTitle);
-        binding.title.setOnLongClickListener(v -> {
-            ClipboardUtils.copyText(animeTitle);
-            ViewUtils.showSnackbar(this, R.string.title_copied);
-            return true;
-        });
+        if (!TvFocusUtils.isTv(requireContext())) {
+            binding.title.setOnLongClickListener(v -> {
+                ClipboardUtils.copyText(animeTitle);
+                ViewUtils.showSnackbar(this, R.string.title_copied);
+                return true;
+            });
+        }
 
         if (!PreferencesHelper.getInstance().isLoadAnimeAdditionalInfo()) {
             loadPosterImage(animeDetails.getPosterUrl());
@@ -450,7 +452,7 @@ public class DetailsAnimeFragment extends Fragment
 
         SimpleModel yearRelease = animeDetails.getReleaseYear();
         if (yearRelease != null) {
-            addTableRow(R.string.year, createClickableTextView(yearRelease));
+            addTableRow(R.string.year, createClickableTextView(yearRelease), true);
         }
 
         String director = animeDetails.getDirector();
@@ -477,7 +479,7 @@ public class DetailsAnimeFragment extends Fragment
 
         SimpleModel animeSeason = animeDetails.getAnimeSeason();
         if (animeSeason != null) {
-            addTableRow(R.string.anime_season, createClickableTextView(animeSeason));
+            addTableRow(R.string.anime_season, createClickableTextView(animeSeason), true);
         }
 
         String lastUpdateTime = animeDetails.getLastUpdateTime();
@@ -576,13 +578,22 @@ public class DetailsAnimeFragment extends Fragment
     }
 
     private void addTableRow(@StringRes int title, @Nullable CharSequence value) {
+        addTableRow(title, value, false);
+    }
+
+    private void addTableRow(
+            @StringRes int title, @Nullable CharSequence value, boolean focusableOnTv) {
         TableLayout table = binding.layoutInfo.tableLayout;
         var row = ItemDetailsInfoRowBinding.inflate(getLayoutInflater(), table, false);
         row.tvTitle.setText(title);
         row.tvValue.setText(value);
-        row.tvValue.setClickable(true);
-        row.tvValue.setTextIsSelectable(true);
-        row.tvValue.setMovementMethod(LinkMovementMethod.getInstance());
+        // On TV only year/season are D-pad focusable; plain info rows would make navigation tedious.
+        boolean interactive = !TvFocusUtils.isTv(requireContext()) || focusableOnTv;
+        row.tvValue.setTextIsSelectable(interactive);
+        row.tvValue.setClickable(interactive);
+        row.tvValue.setFocusable(interactive);
+        row.tvValue.setLongClickable(interactive);
+        row.tvValue.setMovementMethod(interactive ? LinkMovementMethod.getInstance() : null);
         table.addView(row.getRoot(), tableRowIndex);
         tableRowIndex++;
     }
@@ -592,21 +603,48 @@ public class DetailsAnimeFragment extends Fragment
         var row = ItemDetailsExpandableRowBinding.inflate(getLayoutInflater(), table, false);
         row.tvTitle.setText(title);
         row.tvValue.setContent(value != null ? value : "");
-        row.tvValue.setOnLongClickListener(v -> {
-            if (value != null) {
-                ClipboardUtils.copyText(value);
-                ViewUtils.showSnackbar(this, R.string.text_copied);
-            }
-            return true;
-        });
+        if (TvFocusUtils.isTv(requireContext())) {
+            row.tvValue.setFocusable(false);
+            row.tvValue.setClickable(false);
+            row.tvValue.setLongClickable(false);
+        } else {
+            row.tvValue.setOnLongClickListener(v -> {
+                if (value != null) {
+                    ClipboardUtils.copyText(value);
+                    ViewUtils.showSnackbar(this, R.string.text_copied);
+                }
+                return true;
+            });
+        }
         table.addView(row.getRoot(), tableRowIndex);
         tableRowIndex++;
     }
 
+    private ChipGroup getGenresChipGroup() {
+        View root = getView();
+        if (root != null) {
+            View view = root.findViewById(R.id.genres_chip_group);
+            if (view instanceof ChipGroup) {
+                return (ChipGroup) view;
+            }
+        }
+        return binding != null ? binding.layoutInfo.genresChipGroup : null;
+    }
+
     private void showGenresGroup(List<SimpleModel> genres) {
         if (genres != null && !genres.isEmpty()) {
-            binding.layoutInfo.genresChipGroup.setVisibility(View.VISIBLE);
-            ChipGroup chipGroup = binding.layoutInfo.genresChipGroup;
+            ChipGroup chipGroup = getGenresChipGroup();
+            if (chipGroup == null) {
+                return;
+            }
+            chipGroup.setVisibility(View.VISIBLE);
+            View root = getView();
+            if (root != null) {
+                View genresTitle = root.findViewById(R.id.genres_title);
+                if (genresTitle != null) {
+                    genresTitle.setVisibility(View.VISIBLE);
+                }
+            }
             chipGroup.removeAllViews();
             for (SimpleModel simple : genres) {
                 Chip chip = ItemChipBinding.inflate(getLayoutInflater(), chipGroup, false)

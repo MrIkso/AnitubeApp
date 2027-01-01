@@ -55,7 +55,7 @@ public class SearchResultFragment extends Fragment {
     }
 
     private void initializeListeners() {
-        binding.back.setOnClickListener(
+        binding.toolbar.setNavigationOnClickListener(
                 v -> Navigation.findNavController(requireView()).popBackStack());
     }
 
@@ -172,7 +172,7 @@ public class SearchResultFragment extends Fragment {
 
     private void loadData() {
         SearchResultFragmentArgs arg = SearchResultFragmentArgs.fromBundle(getArguments());
-        binding.tvSearchTitle.setText(arg.getTitle());
+        binding.toolbar.setTitle(arg.getTitle());
         viewModel.searchByLink(arg.getUrl());
     }
 }

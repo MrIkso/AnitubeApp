@@ -13,6 +13,7 @@ import com.mrikso.anitube.app.databinding.ItemCommentBinding;
 import com.mrikso.anitube.app.model.CommentModel;
 import com.mrikso.anitube.app.utils.HtmlTextSpanner;
 import com.mrikso.anitube.app.utils.ParserUtils;
+import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 
 public class CommentsPagingAdapter extends PagingDataAdapter<CommentModel, CommentsPagingAdapter.ViewHolder> {
@@ -62,7 +63,14 @@ public class CommentsPagingAdapter extends PagingDataAdapter<CommentModel, Comme
             ViewUtils.loadImage(binding.ivProfile, ParserUtils.normalizeUrl(comment.getUserAvarar()));
 
             if (listener != null) {
-                binding.ivProfile.setOnClickListener(v -> listener.onProfileClicked(comment.getUserLink()));
+                if (TvFocusUtils.isTv(binding.getRoot().getContext())) {
+                    // One D-pad stop per comment card; OK opens the author's profile.
+                    binding.getRoot().setOnClickListener(
+                            v -> listener.onProfileClicked(comment.getUserLink()));
+                } else {
+                    binding.ivProfile.setOnClickListener(
+                            v -> listener.onProfileClicked(comment.getUserLink()));
+                }
             }
         }
     }

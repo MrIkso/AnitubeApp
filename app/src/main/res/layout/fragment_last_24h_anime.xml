@@ -15,38 +15,15 @@
             android:layout_height="wrap_content"
             app:elevation="0dp">
 
-            <androidx.appcompat.widget.Toolbar
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                app:contentInsetStart="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageButton
-                        android:id="@+id/back"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/transparent_circle_background"
-                        app:srcCompat="@drawable/ic_back" />
-
-                    <TextView
-                        android:id="@+id/tv_search_title"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:ellipsize="end"
-                        android:fontFamily="@font/roboto_medium"
-                        android:singleLine="true"
-                        android:text="@string/last_24h_anime"
-                        android:textColor="@color/text"
-                        android:textSize="18.0sp" />
-                </LinearLayout>
-            </androidx.appcompat.widget.Toolbar>
+                android:background="?attr/colorSurface"
+                app:navigationIcon="@drawable/ic_back"
+                app:title="@string/last_24h_anime"
+                app:titleCentered="true"
+                app:titleTextColor="?attr/colorOnSurface" />
         </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout

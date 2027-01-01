@@ -78,7 +78,7 @@ public class SimpleListFragment extends Fragment {
     }
 
     private void initializeListeners() {
-        binding.back.setOnClickListener(
+        binding.toolbar.setNavigationOnClickListener(
                 v -> Navigation.findNavController(requireView()).popBackStack());
     }
 
@@ -136,7 +136,7 @@ public class SimpleListFragment extends Fragment {
 
     private void loadData() {
         SimpleListFragmentArgs arg = SimpleListFragmentArgs.fromBundle(getArguments());
-        binding.tvSearchTitle.setText(arg.getIsYears() ? R.string.release_calendar : R.string.release_genres);
+        binding.toolbar.setTitle(arg.getIsYears() ? R.string.release_calendar : R.string.release_genres);
         observeEvents(arg.getIsYears());
     }
 }

@@ -16,9 +16,11 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="?attr/actionBarSize"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?attr/colorSurface"
             app:navigationIcon="@drawable/ic_back"
+            app:titleCentered="true"
+            app:titleTextColor="?attr/colorOnSurface"
             tools:title="@string/sign_up" />
 
     </com.google.android.material.appbar.AppBarLayout>

@@ -91,6 +91,10 @@ public class SearchFragment extends Fragment
             return false;
         });
 
+        binding.searchInputCard.setOnClickListener(v -> {
+            searchEdit.requestFocus();
+            KeyboardUtils.showSoftInput(searchEdit);
+        });
         binding.clear.setOnClickListener(v -> searchEdit.setText(""));
         binding.searchAction.setOnClickListener(v -> performSearch(searchEdit.getText().toString(), true));
 

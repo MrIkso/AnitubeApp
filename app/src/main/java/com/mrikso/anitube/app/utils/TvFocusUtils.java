@@ -19,6 +19,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOverlay;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.widget.Checkable;
 import android.widget.EditText;
@@ -31,6 +32,8 @@ import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.material.shape.ShapeAppearanceModel;
+import com.google.android.material.shape.Shapeable;
 import com.mrikso.anitube.app.R;
 
 import java.util.ArrayList;
@@ -195,16 +198,22 @@ public final class TvFocusUtils {
             if (!decorView.isAttachedToWindow()) {
                 return;
             }
-            if (oldFocus != null) {
-                clearHighlight(oldFocus, activeHighlights);
+            View oldRing = oldFocus != null ? ringContainer(oldFocus) : null;
+            View newRing = newFocus != null ? ringContainer(newFocus) : null;
+            if (oldRing != null) {
+                clearHighlight(oldRing, activeHighlights);
             }
-            if (lastFocused != null && lastFocused != oldFocus && lastFocused != newFocus) {
+            if (lastFocused != null && lastFocused != oldRing && lastFocused != newRing) {
                 clearHighlight(lastFocused, activeHighlights);
             }
             disableDefaultFocusHighlight(newFocus);
-            if (newFocus != null && shouldShowRing() && isFocusTarget(newFocus)) {
-                applyHighlight(newFocus, playerStyle, activeHighlights);
-                lastFocused = newFocus;
+            // Navigation rail items use their own filled pill for focus/selected state.
+            if (newFocus != null
+                    && !isNavigationItemView(newFocus)
+                    && shouldShowRing()
+                    && isFocusTarget(newFocus)) {
+                applyHighlight(newRing, playerStyle, activeHighlights);
+                lastFocused = newRing;
             } else {
                 lastFocused = null;
             }
@@ -258,16 +267,21 @@ public final class TvFocusUtils {
                 }
             }
             disableDefaultFocusHighlight(currentFocus);
-            if (lastFocused != null && lastFocused != currentFocus) {
+            View currentRing = currentFocus != null ? ringContainer(currentFocus) : null;
+            if (lastFocused != null && lastFocused != currentRing) {
                 clearHighlight(lastFocused, activeHighlights);
                 lastFocused = null;
             }
 
             if (currentFocus != null) {
+                if (isNavigationItemView(currentFocus)) {
+                    clearAllHighlights();
+                    return;
+                }
                 if (inputSeen && shouldShowRing()) {
-                    if (currentFocus != lastFocused) {
-                        applyHighlight(currentFocus, playerStyle, activeHighlights);
-                        lastFocused = currentFocus;
+                    if (currentRing != lastFocused) {
+                        applyHighlight(currentRing, playerStyle, activeHighlights);
+                        lastFocused = currentRing;
                     }
                 } else {
                     // Prepare focus for the first key press, but keep the ring hidden until then.
@@ -318,7 +332,8 @@ public final class TvFocusUtils {
         if (overlay == null) {
             return;
         }
-        FocusRingDrawable ring = new FocusRingDrawable(view.getContext(), playerStyle);
+        FocusRingDrawable ring =
+                new FocusRingDrawable(view.getContext(), playerStyle, resolveCornerRadius(view));
         ring.setBounds(0, 0, view.getWidth(), view.getHeight());
         overlay.add(ring);
         activeHighlights.put(view, ring);
@@ -431,6 +446,27 @@ public final class TvFocusUtils {
         // Allow leaf widgets such as SeekBar/Spinner, but never focus-only containers or scroll
         // views that would outline the whole screen.
         return !(view instanceof ViewGroup) && !isScrollContainer(view);
+    }
+
+    /**
+     * Returns the designated container that should receive the focus ring when {@code view} (or
+     * one of its children) is focused, e.g. the rounded card around a search input.
+     */
+    @NonNull
+    private static View ringContainer(@NonNull View view) {
+        View current = view;
+        while (current != null) {
+            Object tag = current.getTag(R.id.tv_focus_ring_container);
+            if (tag instanceof Boolean && (Boolean) tag) {
+                return current;
+            }
+            ViewParent parent = current.getParent();
+            if (!(parent instanceof View)) {
+                break;
+            }
+            current = (View) parent;
+        }
+        return view;
     }
 
     private static boolean isScrollContainer(View view) {
@@ -567,6 +603,23 @@ public final class TvFocusUtils {
     }
 
     /**
+     * Matches the focus outline corners to the focused Material widget's own corner radius.
+     */
+    private static float resolveCornerRadius(@NonNull View view) {
+        if (view instanceof Shapeable) {
+            ShapeAppearanceModel shape = ((Shapeable) view).getShapeAppearanceModel();
+            if (shape != null) {
+                float radius = shape.getTopLeftCornerSize()
+                        .getCornerSize(new RectF(0, 0, view.getWidth(), view.getHeight()));
+                if (radius > 0f) {
+                    return radius;
+                }
+            }
+        }
+        return 12f * view.getResources().getDisplayMetrics().density;
+    }
+
+    /**
      * Draws a double light/dark outline over the focused view without changing its background or
      * foreground.
      */
@@ -579,11 +632,11 @@ public final class TvFocusUtils {
         private final boolean pillShape;
         private final RectF rect = new RectF();
 
-        FocusRingDrawable(Context context, boolean playerStyle) {
+        FocusRingDrawable(Context context, boolean playerStyle, float cornerRadius) {
             float density = context.getResources().getDisplayMetrics().density;
             outerStroke = 4f * density;
             innerStroke = 2f * density;
-            normalCornerRadius = 12f * density;
+            normalCornerRadius = cornerRadius > 0f ? cornerRadius : 12f * density;
             pillShape = playerStyle;
 
             outerPaint.setStyle(Paint.Style.STROKE);

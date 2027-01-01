@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/home_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.mrikso.anitube.app.view.CustomSwipeRefreshLayout
+        android:id="@+id/swipe_refresh_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/nested_scroll_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/home_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="48dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <include
+                    android:id="@+id/layout_toolbar"
+                    layout="@layout/layout_toolbar" />
+
+                <include
+                    android:id="@+id/interesting_layout"
+                    layout="@layout/layout_home_interesting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" />
+
+                <include
+                    android:id="@+id/best_anime_layout"
+                    layout="@layout/layout_home_best"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp" />
+
+                <include
+                    android:id="@+id/layout_home_anime_list"
+                    layout="@layout/layout_home_anime_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp" />
+
+                <include
+                    android:id="@+id/new_anime_layout"
+                    layout="@layout/layout_home_new"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp" />
+
+                <include
+                    android:id="@+id/new_collection_layout"
+                    layout="@layout/layout_new_collections"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.mrikso.anitube.app.view.CustomSwipeRefreshLayout>
+
+    <include
+        android:id="@+id/load_state_layout"
+        layout="@layout/load_state_layout"
+        tools:visibility="gone" />
+</FrameLayout>

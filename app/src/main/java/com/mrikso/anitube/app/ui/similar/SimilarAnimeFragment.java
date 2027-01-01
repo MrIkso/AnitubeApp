@@ -56,7 +56,7 @@ public class SimilarAnimeFragment extends Fragment {
     }
 
     private void initializeListeners() {
-        binding.back.setOnClickListener(
+        binding.toolbar.setNavigationOnClickListener(
                 v -> Navigation.findNavController(requireView()).popBackStack());
     }
 

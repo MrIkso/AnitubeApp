@@ -62,7 +62,7 @@ public class Last24hAnimeFragment extends Fragment implements Anime24hAdapter.On
         adapter.setOnItemClickListener(this);
 
         RecyclerView.LayoutManager layoutManager = AdaptiveLayoutUtils.createVerticalLayoutManager(
-                requireContext(), R.integer.grid_columns_wide_rows);
+                requireContext(), R.integer.grid_columns_anime_list);
         if (layoutManager instanceof GridLayoutManager) {
             GridLayoutManager gridLayoutManager = (GridLayoutManager) layoutManager;
             gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
@@ -78,7 +78,7 @@ public class Last24hAnimeFragment extends Fragment implements Anime24hAdapter.On
         binding.recyclerView.setLayoutManager(layoutManager);
         binding.recyclerView.setAdapter(adapter);
 
-        binding.back.setOnClickListener(
+        binding.toolbar.setNavigationOnClickListener(
                 v -> Navigation.findNavController(requireView()).popBackStack());
 
         binding.swipeRefreshLayout.setOnRefreshListener(() -> viewModel.loadTodayAnimes());

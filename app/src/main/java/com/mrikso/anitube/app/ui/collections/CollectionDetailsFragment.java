@@ -13,7 +13,6 @@ import androidx.navigation.Navigation;
 import androidx.paging.LoadState;
 import androidx.paging.PagingData;
 
-import com.google.android.material.appbar.AppBarLayout;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.adapters.AnimePagingAdapter;
 import com.mrikso.anitube.app.adapters.MoviesLoadStateAdapter;
@@ -26,8 +25,6 @@ import com.mrikso.anitube.app.ui.search_result.SearchResultViewModel;
 import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
 import com.mrikso.anitube.app.utils.GlideLoadUtils;
 import com.mrikso.anitube.app.utils.IntentUtils;
-import com.mrikso.anitube.app.utils.ParserUtils;
-import com.mrikso.anitube.app.utils.ViewUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -139,31 +136,6 @@ public class CollectionDetailsFragment extends Fragment {
         binding.collectionsRv.setAdapter(animePpagingAdapter.withLoadStateFooter(new MoviesLoadStateAdapter(v -> {
             animePpagingAdapter.retry();
         })));
-        setCollapsingToolbarTitle();
-    }
-
-    private void setCollapsingToolbarTitle() {
-        // Set onOffsetChangedListener to determine when CollapsingToolbar is collapsed
-        binding.appBarLayout.addOnOffsetChangedListener(new AppBarLayout.OnOffsetChangedListener() {
-            boolean isShow = true;
-            int scrollRange = -1;
-
-            @Override
-            public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
-                if (scrollRange == -1) {
-                    scrollRange = appBarLayout.getTotalScrollRange();
-                }
-                if (scrollRange + verticalOffset == 0) {
-                    // Show title when a CollapsingToolbarLayout is fully collapse
-                    binding.collapsingToolbarLayout.setTitle(collection.getNameCollection());
-                    isShow = true;
-                } else if (isShow) {
-                    // Otherwise hide the title
-                    binding.collapsingToolbarLayout.setTitle("");
-                    isShow = false;
-                }
-            }
-        });
     }
 
     private void openDetailsFragment(final String link) {
@@ -213,11 +185,8 @@ public class CollectionDetailsFragment extends Fragment {
     }
 
     private void loadData() {
-
-        binding.title.setText(collection.getNameCollection());
-        binding.title.setSelected(true);
+        binding.toolbar.setTitle(collection.getNameCollection());
         binding.countAnime.setText(getString(R.string.collection_anine_count, collection.getCountAnime()));
-        ViewUtils.loadImage(binding.img, ParserUtils.normalizeUrl(collection.getPosterUrl()));
 
         viewModel.searchByLink(ApiClient.BASE_URL + collection.getCollectionUrl() + "/");
     }

@@ -21,9 +21,7 @@ import com.mrikso.anitube.app.databinding.FragmentCollectionsBinding;
 import com.mrikso.anitube.app.model.CollectionModel;
 import com.mrikso.anitube.app.model.UserModel;
 import com.mrikso.anitube.app.utils.AdaptiveLayoutUtils;
-import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.PreferencesHelper;
-import com.mrikso.anitube.app.utils.ViewUtils;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -109,8 +107,20 @@ public class CollectionsFragment extends Fragment {
             binding.swipeRefreshLayout.setRefreshing(false);
         });
 
-        binding.layoutToolbar.searchCardView.setOnClickListener(v -> openSearchFragment());
-        binding.layoutToolbar.profileAvatar.setOnClickListener(v -> openProfileFragment());
+        binding.toolbar.setNavigationOnClickListener(
+                v -> Navigation.findNavController(requireView()).popBackStack());
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_search) {
+                openSearchFragment();
+                return true;
+            }
+            if (id == R.id.action_profile) {
+                openProfileFragment();
+                return true;
+            }
+            return false;
+        });
     }
 
     private void openCollectionDetailsFragment(final CollectionModel collection) {
@@ -190,10 +200,8 @@ public class CollectionsFragment extends Fragment {
     private void setUserData(UserModel data) {
         if (data != null && !Strings.isNullOrEmpty(data.getUserName())) {
             profileLink = data.getUserUrl();
-            ViewUtils.loadImage(binding.layoutToolbar.profileAvatar, ParserUtils.normalizeUrl(ParserUtils.loadSmartphoneNoAvatar(data.getUserAvatar())));
         } else {
             profileLink = null;
-            binding.layoutToolbar.profileAvatar.setImageResource(R.drawable.ic_person);
         }
     }
 }

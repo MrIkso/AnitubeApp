@@ -17,42 +17,15 @@
             android:layout_height="wrap_content"
             app:elevation="0dp">
 
-            <androidx.appcompat.widget.Toolbar
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_alignParentTop="true"
-                app:contentInsetStart="0dp">
-
-                <LinearLayout
-                    android:layout_width="fill_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <ImageButton
-                        android:id="@+id/back"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/transparent_circle_background"
-                        app:srcCompat="@drawable/ic_back" />
-
-                    <TextView
-                        android:id="@+id/tv_similar_title"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1.0"
-                        android:alpha="0.9"
-                        android:background="@null"
-                        android:ellipsize="end"
-                        android:fontFamily="@font/roboto_medium"
-                        android:gravity="start|center"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:textColor="@color/text"
-                        android:textSize="18.0sp"
-                        android:text="@string/similar_anime_title" />
-                </LinearLayout>
-            </androidx.appcompat.widget.Toolbar>
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorSurface"
+                app:navigationIcon="@drawable/ic_back"
+                app:title="@string/similar_anime_title"
+                app:titleCentered="true"
+                app:titleTextColor="?attr/colorOnSurface" />
 
         </com.google.android.material.appbar.AppBarLayout>
 

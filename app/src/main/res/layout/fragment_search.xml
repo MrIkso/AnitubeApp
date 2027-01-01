@@ -49,45 +49,72 @@
                             android:src="@drawable/ic_back" />
                     </RelativeLayout>
 
-                    <androidx.appcompat.widget.AppCompatAutoCompleteTextView
-                        android:id="@+id/etSearch"
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/search_input_card"
+                        style="@style/Widget.Material3.CardView.Outlined"
                         android:layout_width="0dp"
-                        android:layout_height="fill_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1.0"
-                        android:background="@null"
-                        android:ellipsize="end"
-                        android:gravity="start|center"
-                        android:hint="@string/search_for_anime"
-                        android:imeOptions="actionSearch"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:paddingStart="16dp"
-                        android:textSize="16.0sp" />
-
-                    <ImageView
-                        android:id="@+id/clear"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/transparent_circle_background"
                         android:clickable="true"
-                        android:minWidth="48dp"
-                        android:scaleType="center"
-                        android:src="@drawable/ic_close"
-                        android:visibility="gone" />
+                        android:focusable="false"
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardCornerRadius="28dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="?attr/colorOutlineVariant"
+                        app:strokeWidth="1.5dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/search_action"
-                        style="@style/Widget.Material3.Button"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:minHeight="40dp"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:text="@string/nav_search"
-                        android:textAllCaps="false" />
+                        <tag
+                            android:id="@+id/tv_focus_ring_container"
+                            android:value="true" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+                                android:id="@+id/etSearch"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1.0"
+                                android:background="@null"
+                                android:ellipsize="end"
+                                android:gravity="start|center"
+                                android:hint="@string/search_for_anime"
+                                android:imeOptions="actionSearch"
+                                android:inputType="text"
+                                android:maxLines="1"
+                                android:paddingStart="20dp"
+                                android:textSize="16.0sp" />
+
+                            <ImageView
+                                android:id="@+id/clear"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/transparent_circle_background"
+                                android:clickable="true"
+                                android:minWidth="48dp"
+                                android:scaleType="center"
+                                android:src="@drawable/ic_close"
+                                android:visibility="gone" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/search_action"
+                                style="@style/Widget.Material3.Button"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:minHeight="40dp"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="16dp"
+                                android:text="@string/nav_search"
+                                android:textAllCaps="false" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <RelativeLayout
                         android:id="@+id/filter"

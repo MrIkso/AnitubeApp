@@ -190,8 +190,8 @@ public class WatchAnimeFragment extends Fragment
 
         showReverseButton(isReverse);
         animeModel = new BaseAnimeModel(arg.getId(), arg.getTitle(), arg.getPosterUrl(), arg.getUrl());
-        binding.tvAnimeTitle.setText(arg.getTitle());
-        binding.ibBack.setOnClickListener(v -> {
+        binding.toolbar.setTitle(arg.getTitle());
+        binding.toolbar.setNavigationOnClickListener(v -> {
             Navigation.findNavController(requireView()).popBackStack();
         });
 

@@ -57,10 +57,12 @@ public class MainActivity extends AppCompatActivity {
         // navController = Navigation.findNavController(this, R.id.nav_host_fragment);
         NavigationUI.setupWithNavController((NavigationBarView) binding.bttomNav, navController);
 
+        // Settings is now a navigation item, so the bar must stay visible there.
+        // On TV the rail is always shown so the remote can always navigate back.
+        boolean isTv = TvFocusUtils.isTv(this);
         navController.addOnDestinationChangedListener((nav, destination, bundle) -> {
-            if (destination.getId() == R.id.nav_screenshots
-                    || destination.getId() == R.id.nav_settings
-                    || destination.getId() == R.id.nav_comments) {
+            if (!isTv && (destination.getId() == R.id.nav_screenshots
+                    || destination.getId() == R.id.nav_comments)) {
                 hideBottomNavigation();
             } else {
                 showBottomNavigation();

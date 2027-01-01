@@ -22,10 +22,13 @@
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorSurface"
                 android:elevation="0dp"
                 app:navigationIcon="@drawable/ic_back"
-                app:title="@string/comments" />
+                app:title="@string/comments"
+                app:titleCentered="true"
+                app:titleTextColor="?attr/colorOnSurface" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
@@ -41,6 +44,9 @@
                 android:id="@+id/recycler_view"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent"
+                android:clipToPadding="false"
+                android:paddingTop="8dp"
+                android:paddingBottom="16dp"
                 tools:itemCount="4"
                 tools:listitem="@layout/item_comment" />
         </RelativeLayout>

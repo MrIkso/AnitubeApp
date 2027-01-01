@@ -19,18 +19,17 @@
             android:layout_height="wrap_content"
             app:elevation="0dp">
 
-            <androidx.appcompat.widget.Toolbar
-                android:layout_width="fill_parent"
-                android:layout_height="?actionBarSize"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                app:contentInsetStart="0dp"
-                app:layout_scrollFlags="scroll|enterAlways">
-
-                <include
-                    android:id="@+id/layout_toolbar"
-                    layout="@layout/layout_toolbar" />
-            </androidx.appcompat.widget.Toolbar>
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorSurface"
+                app:layout_scrollFlags="scroll|enterAlways"
+                app:menu="@menu/collections_menu"
+                app:navigationIcon="@drawable/ic_back"
+                app:title="@string/nav_collections"
+                app:titleCentered="true"
+                app:titleTextColor="?attr/colorOnSurface" />
 
         </com.google.android.material.appbar.AppBarLayout>
 

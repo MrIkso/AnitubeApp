@@ -19,10 +19,13 @@
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorSurface"
                 android:elevation="0dp"
                 app:navigationIcon="@drawable/ic_back"
-                app:title="@string/nav_profile" />
+                app:title="@string/nav_profile"
+                app:titleCentered="true"
+                app:titleTextColor="?attr/colorOnSurface" />
             <!--app:menu="@menu/profile_menu"-->
 
 

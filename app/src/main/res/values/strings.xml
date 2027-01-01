@@ -28,7 +28,9 @@
     <string name="play">Дивитися</string>
     <string name="dub">Озвучка</string>
     <string name="genre">Жанр</string>
+    <string name="genres_title">Жанри</string>
     <string name="description">Опис</string>
+    <string name="details_info">Інформація</string>
     <string name="episode_list">Список епізодів</string>
     <string name="close">Закрити</string>
     <string name="close_app">Закрити застосунок</string>

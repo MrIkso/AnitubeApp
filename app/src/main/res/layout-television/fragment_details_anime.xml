@@ -5,7 +5,22 @@
     android:id="@+id/details_frame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     android:clipToPadding="true">
+
+    <!-- Full-screen blurred backdrop. -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/poster_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.42"
+        android:scaleType="centerCrop"
+        tools:src="@drawable/image_hello" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/tv_details_scrim" />
 
     <com.mrikso.anitube.app.view.CustomSwipeRefreshLayout
         android:id="@+id/swipeRefreshLayout"
@@ -16,6 +31,7 @@
             android:id="@+id/nested_scroll_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:fillViewport="true"
             android:scrollbars="none">
 
@@ -28,170 +44,209 @@
                     android:id="@+id/cl_content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:fitsSystemWindows="true"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
+                    android:paddingBottom="40dp"
                     android:visibility="gone"
                     tools:visibility="visible">
 
-                    <!-- Left pane: poster, score, title and actions. -->
                     <LinearLayout
-                        android:layout_width="@dimen/details_side_pane_width"
+                        android:id="@+id/details_panes"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:baselineAligned="false"
+                        android:orientation="horizontal"
+                        android:paddingStart="48dp"
+                        android:paddingTop="24dp"
+                        android:paddingEnd="48dp">
 
-                        <FrameLayout
-                            android:id="@+id/poster_frame"
-                            android:layout_width="match_parent"
-                            android:layout_height="360dp">
+                        <!-- Left pane: poster, score, title, primary actions and info table. -->
+                        <LinearLayout
+                            android:layout_width="340dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
 
-                            <androidx.appcompat.widget.AppCompatImageView
-                                android:id="@+id/poster_bg"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                tools:src="@drawable/image_hello" />
+                            <FrameLayout
+                                android:id="@+id/poster_frame"
+                                android:layout_width="190dp"
+                                android:layout_height="270dp">
 
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="@drawable/shadow_gradient" />
-
-                            <com.google.android.material.card.MaterialCardView
-                                style="?attr/materialCardViewFilledStyle"
-                                android:layout_width="184dp"
-                                android:layout_height="300dp"
-                                android:layout_gravity="center"
-                                app:cardElevation="0dp">
-
-                                <com.google.android.material.imageview.ShapeableImageView
-                                    android:id="@+id/poster"
+                                <com.google.android.material.card.MaterialCardView
+                                    style="?attr/materialCardViewFilledStyle"
                                     android:layout_width="match_parent"
                                     android:layout_height="match_parent"
-                                    android:scaleType="centerCrop"
-                                    app:shapeAppearanceOverlay="@style/CardViewShapeableImageView"
-                                    tools:src="@drawable/image_hello" />
-                            </com.google.android.material.card.MaterialCardView>
-                        </FrameLayout>
+                                    app:cardCornerRadius="14dp"
+                                    app:cardElevation="6dp">
 
-                        <LinearLayout
-                            android:id="@+id/ll_score"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:visibility="gone"
-                            tools:visibility="visible">
+                                    <com.google.android.material.imageview.ShapeableImageView
+                                        android:id="@+id/poster"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:scaleType="centerCrop"
+                                        app:shapeAppearanceOverlay="@style/CardViewShapeableImageView"
+                                        tools:src="@drawable/image_hello" />
+                                </com.google.android.material.card.MaterialCardView>
+                            </FrameLayout>
 
-                            <RatingBar
-                                android:id="@+id/rb_score"
-                                style="@style/Widget.AppCompat.RatingBar.Small"
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:id="@+id/ll_score"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:isIndicator="true"
-                                android:numStars="5"
-                                android:progressBackgroundTint="?attr/colorSurfaceVariant"
-                                android:progressTint="@color/material_yellow"
-                                android:rating="5.0"
-                                android:scaleX="1.25"
-                                android:scaleY="1.25" />
+                                android:layout_marginTop="14dp"
+                                android:gravity="center"
+                                android:orientation="horizontal"
+                                android:visibility="gone"
+                                tools:visibility="visible">
 
-                            <TextView
-                                android:id="@+id/tv_score"
-                                style="@style/TextLabel"
-                                android:layout_width="wrap_content"
+                                <RatingBar
+                                    android:id="@+id/rb_score"
+                                    style="@style/Widget.AppCompat.RatingBar.Small"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:isIndicator="true"
+                                    android:numStars="5"
+                                    android:progressBackgroundTint="?attr/colorOutline"
+                                    android:progressTint="@color/material_amber"
+                                    android:rating="5.0"
+                                    android:scaleX="1.35"
+                                    android:scaleY="1.35" />
+
+                                <TextView
+                                    android:id="@+id/tv_score"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="16dp"
+                                    android:fontFamily="@font/roboto_medium"
+                                    android:includeFontPadding="false"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="17sp"
+                                    tools:text="9/10" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/ll_title"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="18dp"
-                                android:includeFontPadding="false"
-                                tools:text="10/10" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/ll_title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginHorizontal="16dp"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical">
+                                android:layout_marginTop="8dp"
+                                android:orientation="vertical">
 
                             <TextView
                                 android:id="@+id/title"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:clickable="true"
+                                android:clickable="false"
                                 android:ellipsize="end"
+                                android:focusable="false"
                                 android:fontFamily="@font/roboto_bold"
                                 android:gravity="center"
-                                android:maxLines="3"
-                                android:textColor="@color/text"
-                                android:textSize="20sp"
-                                tools:text="БЛІЧ: ТИСЯЧОЛІТНЯ КРИВАВА ВІЙНА" />
-                        </LinearLayout>
+                                android:includeFontPadding="false"
+                                android:maxLines="2"
+                                android:textColor="?attr/colorOnSurface"
+                                android:textSize="24sp"
+                                tools:text="Наруто" />
+                            </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/fab_watch"
-                            style="@style/Widget.Material3.Button.Icon"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginHorizontal="24dp"
-                            android:layout_marginTop="8dp"
-                            android:elevation="4dp"
-                            android:text="@string/play"
-                            android:textAllCaps="false"
-                            app:cornerRadius="16dp"
-                            app:icon="@drawable/ic_play_circle"
-                            app:iconGravity="textStart" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/fab_watch"
+                                style="@style/Widget.Material3.Button.Icon"
+                                android:layout_width="match_parent"
+                                android:layout_height="52dp"
+                                android:layout_marginTop="14dp"
+                                android:fontFamily="@font/roboto_medium"
+                                android:text="@string/play"
+                                android:textAllCaps="false"
+                                android:textSize="17sp"
+                                app:cornerRadius="26dp"
+                                app:icon="@drawable/ic_play_circle"
+                                app:iconGravity="textStart"
+                                app:iconPadding="8dp"
+                                app:iconSize="24dp" />
 
-                        <include
-                            android:id="@+id/layout_release_action"
-                            layout="@layout/layout_release_action"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp" />
+                            <include
+                                android:id="@+id/layout_release_action"
+                                layout="@layout/layout_release_action"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp" />
 
+                            <include
+                                android:id="@+id/layout_info"
+                                layout="@layout/layout_info"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="24dp" />
                     </LinearLayout>
 
-                    <!-- Right pane: details, description, media and recommendations. -->
+                        <!-- Right pane: genres, description, trailer, screenshots and recommendations. -->
                     <LinearLayout
                         android:id="@+id/details_ll"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/layout_margin_bottom"
+                        android:layout_marginStart="32dp"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingBottom="16dp">
+                        android:orientation="vertical">
 
-                        <include
-                            android:id="@+id/layout_info"
-                            style="@style/layout_detail_item"
-                            layout="@layout/layout_info" />
+                        <TextView
+                            android:id="@+id/genres_title"
+                            style="@style/LayoutHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:fontFamily="@font/roboto_bold"
+                            android:text="@string/genres_title"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="22sp"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/genres_chip_group"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone"
+                            app:chipSpacingHorizontal="8dp"
+                            app:chipSpacingVertical="8dp"
+                            app:singleLine="false"
+                            tools:visibility="visible" />
 
                         <include
                             android:id="@+id/layout_description"
-                            style="@style/layout_detail_item"
-                            layout="@layout/layout_description" />
+                            layout="@layout/layout_description"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
 
                         <include
                             android:id="@+id/layout_trailer"
-                            style="@style/layout_detail_item"
-                            layout="@layout/layout_trailer_video" />
+                            layout="@layout/layout_trailer_video"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
 
                         <include
                             android:id="@+id/layout_screenshots"
-                            style="@style/layout_detail_item"
-                            layout="@layout/layout_screenshots" />
+                            layout="@layout/layout_screenshots"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
 
                         <include
                             android:id="@+id/layout_franchises"
-                            style="@style/layout_detail_item"
-                            layout="@layout/layout_franchises" />
+                            layout="@layout/layout_franchises"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Recommendations span the full width, aligned to the 48dp keyline. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="48dp"
+                        android:paddingEnd="48dp">
 
                         <include
                             android:id="@+id/layout_similar"
-                            style="@style/layout_detail_item"
-                            layout="@layout/layout_similar" />
-
+                            layout="@layout/layout_similar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -208,17 +263,16 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_back"
-        style="style/ShapeAppearanceOverlayExtended"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="20dp"
         app:backgroundTint="?attr/colorSurfaceContainer"
         app:borderWidth="0dp"
-        app:elevation="2dp"
-        app:fabCustomSize="42dp"
+        app:elevation="4dp"
+        app:fabCustomSize="48dp"
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlayExtended"
         app:srcCompat="@drawable/ic_back"
-        app:tint="?attr/colorPrimary" />
+        app:tint="?attr/colorOnSurface" />
 
 </FrameLayout>

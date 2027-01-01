@@ -3,4 +3,5 @@
 	<id name="textColorPrimary"/>
     <id name="tv_focus_state" />
     <id name="tv_focus_skip" />
+    <id name="tv_focus_ring_container" />
 </resources>

@@ -56,4 +56,10 @@
 	<color name="md_theme_surfaceContainerHigh">#322828</color>
 	<color name="md_theme_surfaceContainerHighest">#3D3232</color>
 
+    <!--TV details scrim (dark theme): translucent dark over the blurred backdrop.-->
+    <color name="tv_scrim_start">#F20C0C0E</color>
+    <color name="tv_scrim_center">#990C0C0E</color>
+    <color name="tv_scrim_bottom_start">#000C0C0E</color>
+    <color name="tv_scrim_bottom_center">#330C0C0E</color>
+    <color name="tv_scrim_bottom_end">#F20C0C0E</color>
 </resources>
