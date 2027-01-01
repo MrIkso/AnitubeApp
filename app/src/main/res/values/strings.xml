@@ -50,10 +50,15 @@
     <string name="play_next_video">Програвати наступне відео</string>
     <string name="hide_progress">Приховати прогрес</string>
     <string name="set_video_speed">Швидкість відео</string>
-    <string name="video_quality">Якість відео</string>
+    <string name="video_quality">Роздільна здатність відео</string>
     <string name="episode_number">Серія %d</string>
     <string name="previous_episode">Попередня серія</string>
     <string name="next_episode">Наступна серія</string>
+    <string name="tv_player_episodes">Епізоди</string>
+    <string name="tv_player_quality">Роздільна здатність</string>
+    <string name="tv_player_speed">Швидкість</string>
+    <string name="tv_player_seek_back">Перемотати на 10 секунд назад</string>
+    <string name="tv_player_seek_forward">Перемотати на 10 секунд уперед</string>
     <string name="loading_episode">Заватаження відео...</string>
     <string name="searching_anime_on_hikka">Шукаємо аніме на hikka.io...</string>
     <string name="error_dialog_title">Помилка</string>
@@ -206,6 +211,10 @@
     <string name="press_back_again_to_exit">Натисніть «Назад» ще раз, щоб вийти</string>
     <string name="need_logined_for_view_profile">Необхідно авторизуватись, щоб переглянути профіль</string>
     <string name="similar_anime_title">Схожі аніме</string>
+    <string name="tv_player_aspect">Формат екрана</string>
+    <string name="aspect_ratio_fit">За розміром</string>
+    <string name="aspect_ratio_fill">Заповнити</string>
+    <string name="aspect_ratio_zoom">Зум</string>
     <string name="filter">Фільтр</string>
     <string name="anime_filter_dialog_title">Підбірка аніме</string>
     <string name="button_show">Показати</string>

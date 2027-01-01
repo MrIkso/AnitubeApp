@@ -137,6 +137,23 @@ public final class TvFocusUtils {
     }
 
     /**
+     * Enables or disables the overlay focus ring for the whole window. Windows that draw
+     * their own focus states (the TV player's white fills) can turn it off.
+     */
+    public static void setHighlightsEnabled(@Nullable Activity activity, boolean enabled) {
+        if (activity == null) {
+            return;
+        }
+        View decorView = activity.getWindow().getDecorView();
+        Object state = decorView.getTag(R.id.tv_focus_state);
+        if (state instanceof FocusState) {
+            FocusState focusState = (FocusState) state;
+            focusState.highlightsEnabled = enabled;
+            decorView.post(focusState::updateFocusUi);
+        }
+    }
+
+    /**
      * Notifies the focus layer that a hardware D-pad/gamepad/keyboard key was dispatched.
      * The focus outline is hidden on Android TV at cold start and only appears after the user
      * actually starts navigating with keys, so the launcher/splash is not shown with a focus ring.
@@ -187,6 +204,10 @@ public final class TvFocusUtils {
         private final Map<View, Drawable> activeHighlights = new WeakHashMap<>();
         private View lastFocused;
         private boolean inputSeen;
+        /**
+         * When false the overlay ring is not drawn; the window draws its own focus states.
+         */
+        private boolean highlightsEnabled = true;
 
         FocusState(Activity activity, View decorView, boolean playerStyle) {
             this.activity = activity;
@@ -210,6 +231,7 @@ public final class TvFocusUtils {
             // Navigation rail items use their own filled pill for focus/selected state.
             if (newFocus != null
                     && !isNavigationItemView(newFocus)
+                    && highlightsEnabled
                     && shouldShowRing()
                     && isFocusTarget(newFocus)) {
                 applyHighlight(newRing, playerStyle, activeHighlights);
@@ -278,7 +300,7 @@ public final class TvFocusUtils {
                     clearAllHighlights();
                     return;
                 }
-                if (inputSeen && shouldShowRing()) {
+                if (inputSeen && shouldShowRing() && highlightsEnabled) {
                     if (currentRing != lastFocused) {
                         applyHighlight(currentRing, playerStyle, activeHighlights);
                         lastFocused = currentRing;
@@ -332,12 +354,25 @@ public final class TvFocusUtils {
         if (overlay == null) {
             return;
         }
-        FocusRingDrawable ring =
-                new FocusRingDrawable(view.getContext(), playerStyle, resolveCornerRadius(view));
+        float cornerRadius = resolveCornerRadius(view);
+        FocusRingDrawable ring = new FocusRingDrawable(
+                view.getContext(), playerStyle, cornerRadius, hasExplicitCorner(view));
         ring.setBounds(0, 0, view.getWidth(), view.getHeight());
         overlay.add(ring);
         activeHighlights.put(view, ring);
         disableDefaultFocusHighlight(view);
+    }
+
+    /**
+     * True when the view declares its own corner radius (via tag or ShapeAppearance); such
+     * views keep their shape even in player style, where plain views get a full pill ring.
+     */
+    private static boolean hasExplicitCorner(@NonNull View view) {
+        Object tag = view.getTag(R.id.tv_focus_ring_radius);
+        if (tag instanceof Float && (Float) tag > 0f) {
+            return true;
+        }
+        return view instanceof Shapeable;
     }
 
     private static void clearHighlight(
@@ -606,6 +641,12 @@ public final class TvFocusUtils {
      * Matches the focus outline corners to the focused Material widget's own corner radius.
      */
     private static float resolveCornerRadius(@NonNull View view) {
+        // Views can declare their own corner radius via the tv_focus_ring_radius tag
+        // (used by custom widgets that don't implement Shapeable).
+        Object radiusTag = view.getTag(R.id.tv_focus_ring_radius);
+        if (radiusTag instanceof Float && (Float) radiusTag > 0f) {
+            return (Float) radiusTag;
+        }
         if (view instanceof Shapeable) {
             ShapeAppearanceModel shape = ((Shapeable) view).getShapeAppearanceModel();
             if (shape != null) {
@@ -626,18 +667,30 @@ public final class TvFocusUtils {
     private static final class FocusRingDrawable extends Drawable {
         private final Paint outerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint innerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float outerStroke;
         private final float innerStroke;
+        private final int pad;
         private final float normalCornerRadius;
         private final boolean pillShape;
+        private final boolean explicitCorner;
         private final RectF rect = new RectF();
 
-        FocusRingDrawable(Context context, boolean playerStyle, float cornerRadius) {
+        FocusRingDrawable(Context context, boolean playerStyle, float cornerRadius,
+                          boolean explicitCorner) {
             float density = context.getResources().getDisplayMetrics().density;
-            outerStroke = 4f * density;
-            innerStroke = 2f * density;
+            // The player shows controls over moving video: use a thicker ring plus a soft
+            // light halo so the focused control is clearly visible on any footage.
+            outerStroke = (playerStyle ? 5f : 4f) * density;
+            innerStroke = (playerStyle ? 3f : 2f) * density;
+            pad = playerStyle ? Math.round(4f * density) : 0;
             normalCornerRadius = cornerRadius > 0f ? cornerRadius : 12f * density;
             pillShape = playerStyle;
+            this.explicitCorner = explicitCorner;
+
+            haloPaint.setStyle(Paint.Style.STROKE);
+            haloPaint.setColor(0x4DFFFFFF);
+            haloPaint.setStrokeWidth(outerStroke * 2.2f);
 
             outerPaint.setStyle(Paint.Style.STROKE);
             outerPaint.setColor(0xCC000000);
@@ -646,6 +699,17 @@ public final class TvFocusUtils {
             innerPaint.setStyle(Paint.Style.STROKE);
             innerPaint.setColor(0xFFFFFFFF);
             innerPaint.setStrokeWidth(innerStroke);
+        }
+
+        @Override
+        protected void onBoundsChange(@NonNull Rect bounds) {
+            super.onBoundsChange(bounds);
+            // Grow the drawable slightly beyond the view bounds so the ring wraps the
+            // control instead of clipping into it.
+            if (pad > 0) {
+                bounds.set(bounds.left - pad, bounds.top - pad,
+                        bounds.right + pad, bounds.bottom + pad);
+            }
         }
 
         @Override
@@ -658,7 +722,21 @@ public final class TvFocusUtils {
             }
 
             float minSize = Math.min(width, height);
-            float radius = pillShape ? minSize / 2f : Math.min(normalCornerRadius, minSize / 2f);
+            // Full pill only for round controls; views with their own radius (cards, rows)
+            // keep their shape, matching how lists look in the rest of the app.
+            float radius = (explicitCorner || !pillShape)
+                    ? Math.min(normalCornerRadius, minSize / 2f)
+                    : minSize / 2f;
+
+            if (pillShape) {
+                float haloInset = haloPaint.getStrokeWidth() / 2f;
+                rect.set(
+                        bounds.left + haloInset,
+                        bounds.top + haloInset,
+                        bounds.right - haloInset,
+                        bounds.bottom - haloInset);
+                canvas.drawRoundRect(rect, radius, radius, haloPaint);
+            }
 
             float outerInset = outerStroke / 2f;
             rect.set(

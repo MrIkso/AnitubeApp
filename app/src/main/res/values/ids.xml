@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<id name="textColorPrimary"/>
-    <id name="tv_focus_state" />
-    <id name="tv_focus_skip" />
-    <id name="tv_focus_ring_container" />
+	<id name="tv_focus_state" />
+	<id name="tv_focus_skip" />
+	<id name="tv_focus_ring_container" />
+	<id name="tv_focus_ring_radius" />
 </resources>

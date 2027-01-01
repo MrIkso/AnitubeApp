@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tv_player_controller_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:background="@drawable/tv_player_controller_bg"
+    android:gravity="bottom"
+    android:orientation="vertical"
+    android:paddingStart="48dp"
+    android:paddingTop="40dp"
+    android:paddingEnd="48dp"
+    android:paddingBottom="28dp">
+
+    <LinearLayout
+        android:id="@+id/tv_options_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tv_options_episodes_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/roboto_bold"
+            android:text="@string/tv_player_episodes"
+            android:textColor="@color/white"
+            android:textSize="16sp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tv_episodes_rv"
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:overScrollMode="never"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_tv_episode" />
+
+    </LinearLayout>
+
+    <!-- Timeline row: current time, seek bar, duration. -->
+    <LinearLayout
+        android:id="@+id/tv_timeline_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@id/exo_position"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto_medium"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            tools:text="01:23" />
+
+        <androidx.media3.ui.DefaultTimeBar
+            android:id="@id/exo_progress"
+            android:layout_width="0dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_weight="1"
+            android:focusable="true"
+            android:nextFocusDown="@id/tv_play_pause"
+            android:nextFocusUp="@id/tv_episodes_rv"
+            app:bar_height="5dp"
+            app:buffered_color="#66FFFFFF"
+            app:played_color="#FFFFFFFF"
+            app:scrubber_color="#FFFFFFFF"
+            app:scrubber_disabled_size="0dp"
+            app:scrubber_dragged_size="18dp"
+            app:scrubber_enabled_size="14dp"
+            app:touch_target_height="28dp"
+            app:unplayed_color="#33FFFFFF" />
+
+        <TextView
+            android:id="@id/exo_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto_medium"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            tools:text="24:00" />
+
+    </LinearLayout>
+
+    <!-- Transport row-->
+    <LinearLayout
+        android:id="@+id/tv_transport_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_horizontal|center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/tv_prev_episode"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/tv_player_control_bg"
+            android:clickable="true"
+            android:contentDescription="@string/previous_episode"
+            android:focusable="true"
+            android:nextFocusDown="@id/tv_episodes_toggle"
+            android:nextFocusRight="@id/tv_rew"
+            android:nextFocusUp="@id/exo_progress"
+            android:src="@drawable/ic_skip_previous"
+            app:tint="@color/tv_player_icon_color" />
+
+        <ImageButton
+            android:id="@+id/tv_rew"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/tv_player_control_bg"
+            android:clickable="true"
+            android:contentDescription="@string/tv_player_seek_back"
+            android:focusable="true"
+            android:nextFocusDown="@id/tv_episodes_toggle"
+            android:nextFocusLeft="@id/tv_prev_episode"
+            android:nextFocusRight="@id/tv_play_pause"
+            android:nextFocusUp="@id/exo_progress"
+            android:rotation="180"
+            android:src="@drawable/ic_fast_forward"
+            app:tint="@color/tv_player_icon_color" />
+
+        <ImageButton
+            android:id="@+id/tv_play_pause"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/tv_player_control_bg"
+            android:clickable="true"
+            android:contentDescription="@string/play"
+            android:focusable="true"
+            android:nextFocusDown="@id/tv_episodes_toggle"
+            android:nextFocusLeft="@id/tv_rew"
+            android:nextFocusRight="@id/tv_ffwd"
+            android:nextFocusUp="@id/exo_progress"
+            android:src="@drawable/ic_play_arrow"
+            app:tint="@color/tv_player_icon_color" />
+
+        <ImageButton
+            android:id="@+id/tv_ffwd"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/tv_player_control_bg"
+            android:clickable="true"
+            android:contentDescription="@string/tv_player_seek_forward"
+            android:focusable="true"
+            android:nextFocusDown="@id/tv_speed_toggle"
+            android:nextFocusLeft="@id/tv_play_pause"
+            android:nextFocusRight="@id/tv_next_episode"
+            android:nextFocusUp="@id/exo_progress"
+            android:src="@drawable/ic_fast_forward"
+            app:tint="@color/tv_player_icon_color" />
+
+        <ImageButton
+            android:id="@+id/tv_next_episode"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/tv_player_control_bg"
+            android:clickable="true"
+            android:contentDescription="@string/next_episode"
+            android:focusable="true"
+            android:nextFocusDown="@id/tv_quality_toggle"
+            android:nextFocusLeft="@id/tv_ffwd"
+            android:nextFocusUp="@id/exo_progress"
+            android:src="@drawable/ic_skip_next"
+            app:tint="@color/tv_player_icon_color" />
+
+    </LinearLayout>
+
+    <!-- Entry row: buttons that reveal the options panel and show current values. -->
+    <LinearLayout
+        android:id="@+id/tv_options_toggle_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_episodes_toggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:background="@drawable/tv_option_pill_bg"
+            android:clickable="true"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center_vertical"
+            android:nextFocusRight="@id/tv_speed_toggle"
+            android:nextFocusUp="@id/tv_prev_episode"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp"
+            android:text="@string/tv_player_episodes"
+            android:textColor="@color/tv_option_pill_text"
+            android:textSize="13sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tv_speed_toggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:background="@drawable/tv_option_pill_bg"
+            android:clickable="true"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center_vertical"
+            android:nextFocusLeft="@id/tv_episodes_toggle"
+            android:nextFocusRight="@id/tv_quality_toggle"
+            android:nextFocusUp="@id/tv_ffwd"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp"
+            android:textColor="@color/tv_option_pill_text"
+            android:textSize="13sp"
+            tools:text="1x" />
+
+        <TextView
+            android:id="@+id/tv_quality_toggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minHeight="40dp"
+            android:background="@drawable/tv_option_pill_bg"
+            android:clickable="true"
+            android:ellipsize="end"
+            android:focusable="true"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center_vertical"
+            android:nextFocusLeft="@id/tv_speed_toggle"
+            android:nextFocusRight="@id/tv_aspect_toggle"
+            android:nextFocusUp="@id/tv_next_episode"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp"
+            android:textColor="@color/tv_option_pill_text"
+            android:textSize="13sp"
+            tools:text="1080p" />
+
+        <ImageButton
+            android:id="@+id/tv_aspect_toggle"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/tv_player_control_bg"
+            android:clickable="true"
+            android:contentDescription="@string/tv_player_aspect"
+            android:focusable="true"
+            android:nextFocusLeft="@id/tv_quality_toggle"
+            android:nextFocusUp="@id/tv_next_episode"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_aspect_fit"
+            app:tint="@color/tv_player_icon_color" />
+
+    </LinearLayout>
+
+</LinearLayout>

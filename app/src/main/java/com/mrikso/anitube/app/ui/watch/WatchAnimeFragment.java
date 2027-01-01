@@ -1,6 +1,7 @@
 package com.mrikso.anitube.app.ui.watch;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.view.LayoutInflater;
@@ -35,6 +36,7 @@ import com.mrikso.anitube.app.parser.video.model.EpisodeModel;
 import com.mrikso.anitube.app.parser.video.model.PlayerModel;
 import com.mrikso.anitube.app.repository.ListRepository;
 import com.mrikso.anitube.app.ui.dialogs.UnsupportedVideoSourceDialog;
+import com.mrikso.anitube.app.ui.player.TvPlayerActivity;
 import com.mrikso.anitube.app.utils.DialogUtils;
 import com.mrikso.anitube.app.utils.IntentUtils;
 import com.mrikso.anitube.app.utils.ListUtils;
@@ -420,7 +422,13 @@ public class WatchAnimeFragment extends Fragment
                         model,
                         animeModel,
                         episodePath);
-        Navigation.findNavController(requireView()).navigate(action);
+        if (TvFocusUtils.isTv(requireContext())) {
+            Intent intent = new Intent(requireContext(), TvPlayerActivity.class);
+            intent.putExtras(action.getArguments());
+            startActivity(intent);
+        } else {
+            Navigation.findNavController(requireView()).navigate(action);
+        }
     }
 
     @Override
