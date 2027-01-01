@@ -21,5 +21,8 @@ public class PreferenceKeys {
     public static final String PREF_KEY_HIKKA_TOKEN_EXPIRATION_TIME = "pref_key_hikka_token_expiration_time";
     public static final String PREF_KEY_BACKGROUND_NOTIFICATIONS = "pref_key_background_notifications";
     public static final String PREF_KEY_LAST_NOTIFICATION_ID = "pref_key_last_notification_id";
+    public static final String PREF_KEY_UPDATE_CHECK = "pref_key_update_check";
+    public static final String PREF_KEY_UPDATE_CHECK_NOW = "pref_key_update_check_now";
+    public static final String PREF_KEY_LAST_UPDATE_CHECK_TIME = "pref_key_last_update_check_time";
 
 }

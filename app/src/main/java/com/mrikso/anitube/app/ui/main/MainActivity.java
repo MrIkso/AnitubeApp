@@ -20,11 +20,14 @@ import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.navigation.NavigationBarView;
 import com.mrikso.anitube.app.R;
 import com.mrikso.anitube.app.databinding.ActivityMainBinding;
+import com.mrikso.anitube.app.ui.update.AppUpdater;
 import com.mrikso.anitube.app.utils.ParserUtils;
 import com.mrikso.anitube.app.utils.TvFocusUtils;
 import com.mrikso.anitube.app.utils.ViewUtils;
 import com.mrikso.anitube.app.viewmodel.SharedViewModel;
 import com.mrikso.anitube.app.worker.NotificationsWorker;
+
+import javax.inject.Inject;
 
 import dagger.hilt.android.AndroidEntryPoint;
 
@@ -38,6 +41,9 @@ public class MainActivity extends AppCompatActivity {
     private int lastBottomNavItemId = -1;
     private static final long DOUBLE_TAP_TIMEOUT = 500;
     private ActivityResultLauncher<String> notificationPermissionLauncher;
+
+    @Inject
+    AppUpdater appUpdater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,6 +114,8 @@ public class MainActivity extends AppCompatActivity {
                 });
 
         requestNotificationPermissionIfNeeded();
+
+        appUpdater.checkAutomatically();
     }
 
     @Override
@@ -145,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        appUpdater.dispose();
         navController = null;
         binding = null;
         viewModel = null;

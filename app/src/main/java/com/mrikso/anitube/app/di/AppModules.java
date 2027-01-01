@@ -12,6 +12,7 @@ import com.mrikso.anitube.app.network.AddCookiesInterceptor;
 import com.mrikso.anitube.app.network.AddTokenInterceptor;
 import com.mrikso.anitube.app.network.AnitubeApiService;
 import com.mrikso.anitube.app.network.ApiClient;
+import com.mrikso.anitube.app.network.GithubApi;
 import com.mrikso.anitube.app.network.HikkaApi;
 import com.mrikso.anitube.app.network.JsoupConverterFactory;
 import com.mrikso.anitube.app.network.UserAgentInterceptor;
@@ -167,6 +168,18 @@ public class AppModules {
 
     @Singleton
     @Provides
+    @Named("Github")
+    public static Retrofit provideGithubRetrofitInstance(@Named("Normal") OkHttpClient okHttpClient) {
+        return new Retrofit.Builder()
+                .baseUrl(ApiClient.GITHUB_API_URL)
+                .client(okHttpClient)
+                .addCallAdapterFactory(RxJava3CallAdapterFactory.createAsync())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+    }
+
+    @Singleton
+    @Provides
     public static AnitubeApiService provideApiFactory(@Named("Anitube") Retrofit retrofit) {
         return retrofit.create(AnitubeApiService.class);
     }
@@ -175,6 +188,12 @@ public class AppModules {
     @Provides
     public static HikkaApi provideHikkaFactory(@Named("Hikka") Retrofit retrofit) {
         return retrofit.create(HikkaApi.class);
+    }
+
+    @Singleton
+    @Provides
+    public static GithubApi provideGithubFactory(@Named("Github") Retrofit retrofit) {
+        return retrofit.create(GithubApi.class);
     }
 
     @Singleton
