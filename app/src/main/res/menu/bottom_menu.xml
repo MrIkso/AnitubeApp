@@ -13,10 +13,6 @@
 		android:id="@+id/nav_library"
 		android:icon="@drawable/ic_video_library"
 		android:title="@string/nav_library" />
-	<item
-		android:id="@+id/nav_collections"
-		android:icon="@drawable/ic_collections"
-		android:title="@string/nav_collections" />
     <item
         android:id="@+id/nav_settings"
         android:icon="@drawable/ic_settings"
