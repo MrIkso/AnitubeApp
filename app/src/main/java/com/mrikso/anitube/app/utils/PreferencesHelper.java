@@ -210,7 +210,7 @@ public class PreferencesHelper {
     }
 
     public boolean isUpdateCheckEnabled() {
-        return preferences.getBoolean(PreferenceKeys.PREF_KEY_UPDATE_CHECK, true);
+        return preferences.getBoolean(PreferenceKeys.PREF_KEY_UPDATE_CHECK, false);
     }
 
     public long getLastUpdateCheckTime() {

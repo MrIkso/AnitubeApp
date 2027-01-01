@@ -55,6 +55,30 @@ public class UpdateRepository {
         }).subscribeOn(Schedulers.io());
     }
 
+    public Single<Boolean> isValidApk(ReleaseResponse.Asset apk, File file) {
+        return Single.fromCallable(() -> {
+            if (file == null || !file.isFile() || file.length() <= 0)
+                return false;
+            if (apk.getSize() > 0 && file.length() != apk.getSize())
+                return false;
+            String digest = apk.getDigest();
+            if (digest != null && digest.startsWith("sha256:")) {
+                MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+                try (InputStream input = new java.io.FileInputStream(file)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        sha256.update(buffer, 0, count);
+                    }
+                }
+                return digest.equalsIgnoreCase(
+                        "sha256:" + ConvertUtils.bytes2HexString(sha256.digest()));
+            }
+            // No digest in the release: a size match is the best we can verify.
+            return apk.getSize() > 0;
+        }).subscribeOn(Schedulers.io());
+    }
+
     private void save(InputStream input, ReleaseResponse.Asset apk, File target, ObservableEmitter<Integer> emitter)
             throws Exception {
         MessageDigest sha256 = MessageDigest.getInstance("SHA-256");

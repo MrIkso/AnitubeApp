@@ -93,7 +93,8 @@ public class AppUpdater {
 
     private Optional<ReleaseResponse> findUpdate(ReleaseResponse release) {
         if (VersionUtils.isNewer(release.getVersion(), BuildConfig.VERSION_NAME)) {
-            if (release.getApk() == null) throw new IllegalStateException("The latest release has no APK");
+            if (release.getApk() == null)
+                throw new IllegalStateException("The latest release has no APK");
             return Optional.of(release);
         }
         // The downloaded update is installed already.
@@ -111,13 +112,30 @@ public class AppUpdater {
         AlertDialog updateDialog = new MaterialAlertDialogBuilder(activity)
                 .setTitle(activity.getString(R.string.update_available, release.getVersion()))
                 .setMessage(TextUtils.isEmpty(notes) ? null : notes)
-                .setPositiveButton(R.string.update_install, (d, which) -> download(release.getApk()))
+                .setPositiveButton(R.string.update_install, (d, which) -> installOrDownload(release.getApk()))
                 .setNegativeButton(R.string.update_later, (d, which) -> postponeCheck())
                 .setOnCancelListener(d -> postponeCheck())
                 .create();
         // Lets a remote press "Update" right away, even if the list of changes is long.
         updateDialog.setOnShowListener(d -> updateDialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus());
         showDialog(updateDialog);
+    }
+
+    private void installOrDownload(ReleaseResponse.Asset apk) {
+        disposables.add(repository.isValidApk(apk, apkFile)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(valid -> {
+                    if (valid) {
+                        Log.i(TAG, "reusing the already downloaded update APK");
+                        postponeCheck();
+                        installApk();
+                    } else {
+                        download(apk);
+                    }
+                }, throwable -> {
+                    Log.w(TAG, "failed to verify the cached update APK", throwable);
+                    download(apk);
+                }));
     }
 
     private void download(ReleaseResponse.Asset apk) {
@@ -153,15 +171,19 @@ public class AppUpdater {
             @Override
             public void onResume(@NonNull LifecycleOwner owner) {
                 owner.getLifecycle().removeObserver(this);
-                try {
-                    // The system asks for the permission to install apps if it is not granted yet.
-                    AppUtils.installApp(apkFile);
-                } catch (ActivityNotFoundException e) {
-                    Log.e(TAG, "failed to open the installer", e);
-                    Toast.makeText(activity, R.string.update_install_failed, Toast.LENGTH_LONG).show();
-                }
+                installApk();
             }
         });
+    }
+
+    private void installApk() {
+        try {
+            // The system asks for the permission to install apps if it is not granted yet.
+            AppUtils.installApp(apkFile);
+        } catch (ActivityNotFoundException e) {
+            Log.e(TAG, "failed to open the installer", e);
+            Toast.makeText(activity, R.string.update_install_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void showDialog(Dialog newDialog) {
