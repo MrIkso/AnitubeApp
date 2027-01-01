@@ -6,6 +6,7 @@ import android.view.MenuItem;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.view.MenuItemCompat;
 
 import com.blankj.utilcode.util.ClipboardUtils;
 import com.blankj.utilcode.util.DeviceUtils;
@@ -57,7 +58,8 @@ public class CrashActivity extends AppCompatActivity {
         var close = menu.add(getString(R.string.close));
         close.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
         close.setIcon(AppCompatResources.getDrawable(this, R.drawable.ic_close));
-        close.setContentDescription(getString(R.string.close_app));
+        MenuItemCompat.setContentDescription(
+                close, getString(R.string.close_app));
 
         return super.onCreateOptionsMenu(menu);
     }

@@ -392,7 +392,7 @@ public class PlayerActivity extends AppCompatActivity {
             initPlayback(episodeLinks, currentPosition);
         }
 
-        if (Utils.isPiPSupported(this)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Utils.isPiPSupported(this)) {
             setPictureInPictureParams(getPipParams(exoPlayer.isPlaying()));
         }
     }
@@ -710,6 +710,10 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private void enterPiP() {
+        // Picture-in-Picture APIs are API 26+.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return;
+        }
         final AppOpsManager appOpsManager = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
         if (AppOpsManager.MODE_ALLOWED
                 != appOpsManager.checkOpNoThrow(
@@ -740,6 +744,9 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     protected PictureInPictureParams getPipParams(boolean isPlaying) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return null;
+        }
         var pipParams = new PictureInPictureParams.Builder();
         final Format format = exoPlayer.getVideoFormat();
 
@@ -856,7 +863,7 @@ public class PlayerActivity extends AppCompatActivity {
                         break;
                 }
                 // Update PiP params to reflect new state (e.g. play/pause icon or next/prev availability)
-                if (isInPip()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPip()) {
                     setPictureInPictureParams(getPipParams(exoPlayer.isPlaying()));
                 }
             }
@@ -885,7 +892,7 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private boolean isInPip() {
-        if (!Utils.isPiPSupported(this))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !Utils.isPiPSupported(this))
             return false;
         return isInPictureInPictureMode();
     }
@@ -1422,7 +1429,7 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !isInPictureInPictureMode() && exoPlayer.isPlaying()) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !isInPip() && exoPlayer.isPlaying()) {
             enterPiP();
         }
     }
@@ -1432,7 +1439,9 @@ public class PlayerActivity extends AppCompatActivity {
         public void onIsPlayingChanged(boolean isPlaying) {
             playerView.setKeepScreenOn(isPlaying);
 
-            setPictureInPictureParams(getPipParams(isPlaying));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                setPictureInPictureParams(getPipParams(isPlaying));
+            }
             if (!isPlaying) {
                 isLock = false;
             }

@@ -96,7 +96,7 @@ public class UserProfileParser {
                 .nextElementSiblings()
                 .first();
         if (commentsElement != null) {
-            int comments = Integer.parseInt(commentsElement.text().strip().replaceAll("\"", "").replaceAll("\\s", ""));
+            int comments = Integer.parseInt(commentsElement.text().trim().replaceAll("\"", "").replaceAll("\\s", ""));
             model.setUserCommentsCount(comments);
         }
 

@@ -9,8 +9,10 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/list_horizontal_padding"
-    android:paddingVertical="@dimen/list_vertical_padding">
+    android:paddingStart="@dimen/list_horizontal_padding"
+    android:paddingEnd="@dimen/list_horizontal_padding"
+    android:paddingTop="@dimen/list_vertical_padding"
+    android:paddingBottom="@dimen/list_vertical_padding">
 
     <TextView
         android:id="@+id/tv_name"

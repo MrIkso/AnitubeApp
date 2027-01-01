@@ -22,7 +22,7 @@ android {
 
     defaultConfig {
         applicationId = "com.mrikso.anitube.app"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 37
         versionCode = 13
         versionName = "1.0.12"
@@ -99,6 +99,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -228,6 +229,8 @@ dependencies {
     implementation(project(":expandabletextviewlibrary"))
 
     implementation(libs.okhttp3.integration)
+
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     configurations.all {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-android-extensions-runtime")

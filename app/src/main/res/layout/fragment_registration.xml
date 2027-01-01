@@ -45,7 +45,8 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintWidth_max="@dimen/form_max_width"
-            android:paddingHorizontal="16dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
             android:paddingBottom="24dp">
@@ -132,7 +133,6 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingMultiplier="1.2"
-                    android:paddingVertical="8dp"
                     android:paddingTop="8dp"
                     android:paddingBottom="8dp" />
             </LinearLayout>
@@ -155,7 +155,6 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingMultiplier="1.2"
-                    android:paddingVertical="8dp"
                     android:paddingTop="8dp"
                     android:paddingBottom="8dp" />
             </LinearLayout>

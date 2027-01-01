@@ -1,6 +1,7 @@
 [versions]
 android-gradle-plugin = "9.5.3"
 commonsText = "1.15.0"
+desugar_jdk_libs = "2.1.5"
 kotlin = "2.4.21"
 ksp = "2.3.14"
 appcompat = "1.8.0"
@@ -71,6 +72,7 @@ commons-text = { module = "org.apache.commons:commons-text", version.ref = "comm
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
 converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "retrofit" }
 
+desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compiler = { module = "com.github.bumptech.glide:ksp", version.ref = "glide" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }

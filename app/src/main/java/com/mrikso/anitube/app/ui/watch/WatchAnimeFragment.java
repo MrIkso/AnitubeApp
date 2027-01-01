@@ -49,6 +49,7 @@ import com.mrikso.bottomsheetmenulib.MenuBottomSheet;
 import com.mrikso.treeview.TreeItem;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -481,8 +482,8 @@ public class WatchAnimeFragment extends Fragment
                 .setMenuRes(R.menu.episode_menu)
                 .seHiddenItems(
                         episodesAdapter.getCurrentList().get(currentEpisode).isWatched()
-                                ? new ArrayList<>(List.of(R.id.action_set_watch_status))
-                                : new ArrayList<>(List.of(R.id.action_set_unwatch_status)))
+                                ? new ArrayList<>(Collections.singletonList(R.id.action_set_watch_status))
+                                : new ArrayList<>(Collections.singletonList(R.id.action_set_unwatch_status)))
                 .closeAfterSelect(true)
                 .build();
         bottomSheet.setOnSelectMenuItemListener((i, id) -> handleMenuClick(id, url));
