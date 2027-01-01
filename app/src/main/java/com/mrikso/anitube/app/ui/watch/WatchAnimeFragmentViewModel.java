@@ -191,11 +191,30 @@ public class WatchAnimeFragmentViewModel extends ViewModel {
             statusRefreshDisposable.dispose();
         }
 
+        // The in-memory repository holds the freshest watch status (the player updates it on
+        // save), while the DB write is async and may not be committed yet — prefer it over DB.
+        Map<String, EpisodeModel> cachedByUrl = new LinkedHashMap<>();
+        List<EpisodeModel> cachedList = ListRepository.getInstance().getList();
+        if (cachedList != null) {
+            for (EpisodeModel cached : cachedList) {
+                if (cached != null && cached.getEpisodeUrl() != null) {
+                    cachedByUrl.put(cached.getEpisodeUrl(), cached);
+                }
+            }
+        }
+
         statusRefreshDisposable = Observable.fromIterable(episodes)
                 .subscribeOn(Schedulers.io())
                 .map(episode -> {
                     try {
                         EpisodeModel newEpisode = (EpisodeModel) episode.clone();
+                        EpisodeModel cached = cachedByUrl.get(newEpisode.getEpisodeUrl());
+                        if (cached != null) {
+                            newEpisode.setIsWatched(cached.isWatched());
+                            newEpisode.setTotalEpisodeTime(cached.getTotalEpisodeTime());
+                            newEpisode.setTotalWatchTime(cached.getTotalWatchTime());
+                            return newEpisode;
+                        }
                         LastWatchedEpisodeEnity dbEpisode = watchAnimeRepository.getWatchedEpisode(animeId, newEpisode.getEpisodeUrl());
                         if (dbEpisode != null) {
                             newEpisode.setIsWatched(dbEpisode.isWatched());

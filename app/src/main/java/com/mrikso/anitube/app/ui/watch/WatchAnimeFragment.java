@@ -2,6 +2,7 @@ package com.mrikso.anitube.app.ui.watch;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -72,6 +73,8 @@ public class WatchAnimeFragment extends Fragment
     private BaseAnimeModel animeModel;
     private PreferencesHelper helper;
     private ListRepository listRepo;
+    private Parcelable episodesListState;
+    private boolean restoreEpisodesPending;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -105,6 +108,15 @@ public class WatchAnimeFragment extends Fragment
     }
 
     @Override
+    public void onPause() {
+        super.onPause();
+        if (binding != null && binding.rvEpisodes.getLayoutManager() != null) {
+            episodesListState = binding.rvEpisodes.getLayoutManager().onSaveInstanceState();
+            restoreEpisodesPending = true;
+        }
+    }
+
+    @Override
     public void onAttach(Context context) {
         super.onAttach(context);
     }
@@ -128,7 +140,9 @@ public class WatchAnimeFragment extends Fragment
                     binding.nestedScrollView.setVisibility(View.VISIBLE);
                     binding.loadStateLayout.progressBar.setVisibility(View.GONE);
                     binding.loadStateLayout.errorLayout.setVisibility(View.GONE);
-                    TvFocusUtils.focusFirst(binding.nestedScrollView);
+                    if (!restoreEpisodesPending) {
+                        TvFocusUtils.focusFirst(binding.nestedScrollView);
+                    }
                     break;
                 case NO_NETWORK:
                     binding.nestedScrollView.setVisibility(View.GONE);
@@ -161,13 +175,25 @@ public class WatchAnimeFragment extends Fragment
                         result -> {
                             if (result != null) {
                                 List<EpisodeModel> listToSubmit = isReverse ? ListUtils.reverseList(result) : result;
-                                episodesAdapter.submitList(listToSubmit);
+                                episodesAdapter.submitList(listToSubmit, this::restoreEpisodesListState);
                             }
                         }, // OnNext
                         Throwable::printStackTrace, // OnError
                         () -> {
                         } // OnCompleted
                 ));
+    }
+
+    private void restoreEpisodesListState() {
+        if (binding == null) {
+            return;
+        }
+        if (restoreEpisodesPending && episodesListState != null
+                && binding.rvEpisodes.getLayoutManager() != null) {
+            binding.rvEpisodes.getLayoutManager().onRestoreInstanceState(episodesListState);
+        }
+        restoreEpisodesPending = false;
+        episodesListState = null;
     }
 
     private void showTreeData(final TreeItem<PlayerModel> root) {
