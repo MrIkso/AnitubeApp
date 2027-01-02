@@ -107,9 +107,7 @@
                                     android:numStars="5"
                                     android:progressBackgroundTint="?attr/colorOutline"
                                     android:progressTint="@color/material_amber"
-                                    android:rating="5.0"
-                                    android:scaleX="1.35"
-                                    android:scaleY="1.35" />
+                                    android:rating="5.0" />
 
                                 <TextView
                                     android:id="@+id/tv_score"
@@ -188,7 +186,7 @@
 
                         <TextView
                             android:id="@+id/genres_title"
-                            style="@style/LayoutHeader"
+                            style="@style/TextAppearance.App.ProfileTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="8dp"
@@ -213,25 +211,29 @@
                             android:id="@+id/layout_description"
                             layout="@layout/layout_description"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp" />
 
                         <include
                             android:id="@+id/layout_trailer"
                             layout="@layout/layout_trailer_video"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp" />
 
                         <include
                             android:id="@+id/layout_screenshots"
                             layout="@layout/layout_screenshots"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp" />
 
                         <include
                             android:id="@+id/layout_franchises"
                             layout="@layout/layout_franchises"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp" />
                     </LinearLayout>
                     </LinearLayout>
 
@@ -246,7 +248,8 @@
                             android:id="@+id/layout_similar"
                             layout="@layout/layout_similar"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="28dp" />
                     </LinearLayout>
                 </LinearLayout>
 

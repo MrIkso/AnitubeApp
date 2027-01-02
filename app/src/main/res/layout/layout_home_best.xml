@@ -8,10 +8,9 @@
 
     <TextView
         android:id="@+id/best_anime_title"
-        style="@style/LayoutHeader"
+        style="@style/TextAppearance.App.ProfileTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
         android:padding="10dp"
         android:text="@string/home_best_anime" />
 

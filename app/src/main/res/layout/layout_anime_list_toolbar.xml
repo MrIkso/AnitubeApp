@@ -50,7 +50,7 @@
 
     </com.google.android.material.card.MaterialCardView>
 
-    <ImageView
+    <FrameLayout
         android:id="@+id/filter_btn"
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -58,18 +58,23 @@
         android:layout_marginEnd="4dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
-        android:focusable="true"
-        android:minWidth="48dp"
-        android:padding="12dp"
-        android:scaleType="center"
-        android:src="@drawable/round_filter_list_24"
-        android:contentDescription="Фільтр" />
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/iv_filter"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/filter"
+            android:src="@drawable/round_filter_list_24"
+            app:tint="?attr/colorOnSurface" />
+    </FrameLayout>
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/profile_avatar"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="4dp"
         android:layout_marginEnd="16dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"

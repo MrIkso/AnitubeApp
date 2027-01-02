@@ -75,6 +75,10 @@
         android:name="com.mrikso.anitube.app.ui.library.LibraryFragment"
         android:label="library"
         tools:layout="@layout/fragment_library">
+        <argument
+            android:name="tab"
+            app:argType="integer"
+            android:defaultValue="0" />
 
         <action
             android:id="@+id/action_nav_library_to_nav_details"
@@ -95,6 +99,12 @@
             app:destination="@id/nav_login"
             app:popUpTo="@id/nav_profile"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_nav_profile_to_nav_library"
+            app:destination="@id/nav_library" />
+        <action
+            android:id="@+id/action_nav_profile_to_nav_details"
+            app:destination="@id/nav_details_anime_info" />
     </fragment>
 
     <fragment

@@ -91,9 +91,7 @@
                             android:numStars="5"
                             android:progressBackgroundTint="?attr/colorSurfaceVariant"
                             android:progressTint="@color/material_yellow"
-                            android:rating="5.0"
-                            android:scaleX="1.25"
-                            android:scaleY="1.25" />
+                            android:rating="5.0" />
 
                         <TextView
                             android:id="@+id/tv_score"

@@ -11,10 +11,10 @@
     tools:visibility="visible">
 
     <TextView
-        style="@style/LayoutHeader"
+        style="@style/TextAppearance.App.ProfileTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="12dp"
         android:fontFamily="@font/roboto_bold"
         android:text="@string/description"
         android:textColor="?attr/colorOnSurface"

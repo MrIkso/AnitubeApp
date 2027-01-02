@@ -23,6 +23,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LibraryFragment extends Fragment {
+    public static final int TAB_ALL_LIST = 2;
+    public static final int TAB_SEEN = 3;
+    public static final int TAB_WILL = 4;
+    public static final int TAB_WATCH = 5;
+    public static final int TAB_PONED = 6;
+    public static final int TAB_ADAND = 7;
+
     private FragmentLibraryBinding binding;
 
     @Nullable
@@ -37,6 +44,10 @@ public class LibraryFragment extends Fragment {
     public void onViewCreated(@Nullable View view, @Nullable Bundle bundle) {
         super.onViewCreated(view, bundle);
         setupViewPager();
+        int tab = LibraryFragmentArgs.fromBundle(getArguments()).getTab();
+        if (tab > 0 && tab < binding.viewPager2.getAdapter().getItemCount()) {
+            binding.viewPager2.setCurrentItem(tab, false);
+        }
     }
 
     private void setupViewPager() {

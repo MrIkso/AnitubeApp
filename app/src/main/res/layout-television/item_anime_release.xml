@@ -107,8 +107,6 @@
                 android:numStars="5"
                 android:progressBackgroundTint="?attr/colorOutline"
                 android:progressTint="@color/material_amber"
-                android:scaleX="1.2"
-                android:scaleY="1.2"
                 tools:rating="5" />
 
             <TextView

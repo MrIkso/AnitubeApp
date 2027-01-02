@@ -106,4 +106,10 @@
     <color name="tv_scrim_bottom_start">#00FFFFFF</color>
     <color name="tv_scrim_bottom_center">#33FFFFFF</color>
     <color name="tv_scrim_bottom_end">#F2FFFFFF</color>
+
+    <color name="profile_status_watch">#4A9FD8</color>
+    <color name="profile_status_will">#A679D8</color>
+    <color name="profile_status_seen">#6BB536</color>
+    <color name="profile_status_poned">#E0A030</color>
+    <color name="profile_status_aband">#DD6161</color>
 </resources>

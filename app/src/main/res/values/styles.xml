@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="LayoutHeader">
-        <item name="android:textSize">@dimen/h2_text_size</item>
+    <style name="LayoutHeader" parent="TextAppearance.App.ProfileTitle">
         <item name="android:gravity">center_vertical</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:includeFontPadding">false</item>
-        <item name="android:fontFamily">@font/roboto_medium</item>
     </style>
 
     <style name="TvNavRailItemShape">
@@ -128,5 +124,46 @@
     <!-- Uses Material Switches instead of the old ones -->
     <style name="Preference.SwitchPreferenceCompat.Material3" parent="@style/Preference.SwitchPreferenceCompat.Material">
         <item name="widgetLayout">@layout/view_preference_switch</item>
+    </style>
+
+
+    <style name="Widget.App.ProfileCard" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">12dp</item>
+    </style>
+
+    <style name="Widget.App.ProfileTile" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">10dp</item>
+    </style>
+
+    <style name="TextAppearance.App.ProfileTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/roboto_bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.App.ProfileLink" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/roboto_bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.App.ProfileLabel" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/roboto_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.App.ProfileBody" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/roboto_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 </resources>

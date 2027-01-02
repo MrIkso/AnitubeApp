@@ -1,5 +1,8 @@
 package com.mrikso.anitube.app.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class UserProfileModel {
     private String username;
     private String name;
@@ -15,6 +18,12 @@ public class UserProfileModel {
     private int userCommentsCount;
     private String userCommentsRating;
     private String profileBackground;
+    private String commentsUrl;
+    private String pmUrl;
+    private String editProfileUrl;
+    private int achievementsCount;
+    private List<ProfileListStatus> animeLists = new ArrayList<>();
+    private List<BaseAnimeModel> watchingAnime = new ArrayList<>();
 
     public String getUsername() {
         return this.username;
@@ -126,5 +135,53 @@ public class UserProfileModel {
 
     public void setProfileBackground(String profileBackground) {
         this.profileBackground = profileBackground;
+    }
+
+    public String getCommentsUrl() {
+        return this.commentsUrl;
+    }
+
+    public void setCommentsUrl(String commentsUrl) {
+        this.commentsUrl = commentsUrl;
+    }
+
+    public String getPmUrl() {
+        return this.pmUrl;
+    }
+
+    public void setPmUrl(String pmUrl) {
+        this.pmUrl = pmUrl;
+    }
+
+    public String getEditProfileUrl() {
+        return this.editProfileUrl;
+    }
+
+    public void setEditProfileUrl(String editProfileUrl) {
+        this.editProfileUrl = editProfileUrl;
+    }
+
+    public int getAchievementsCount() {
+        return this.achievementsCount;
+    }
+
+    public void setAchievementsCount(int achievementsCount) {
+        this.achievementsCount = achievementsCount;
+    }
+
+    public List<ProfileListStatus> getAnimeLists() {
+        return this.animeLists;
+    }
+
+    public void setAnimeLists(List<ProfileListStatus> animeLists) {
+        this.animeLists = animeLists != null ? animeLists : new ArrayList<>();
+    }
+
+    public List<BaseAnimeModel> getWatchingAnime() {
+        return this.watchingAnime;
+    }
+
+    public void setWatchingAnime(List<BaseAnimeModel> watchingAnime) {
+        this.watchingAnime = watchingAnime != null ? watchingAnime : new ArrayList<>();
     }
 }

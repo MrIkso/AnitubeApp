@@ -8,10 +8,9 @@
     android:visibility="gone">
 
     <TextView
-        style="@style/LayoutHeader"
+        style="@style/TextAppearance.App.ProfileTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/roboto_medium"
         android:padding="10dp"
         android:text="@string/anime_franchise" />
 
